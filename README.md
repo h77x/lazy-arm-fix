@@ -10,7 +10,11 @@ This is deliberately **visual-only**. It does not change `attack_speed`, attack 
 
 ## Toggle
 
-The visual fix starts enabled. Press **L** to toggle it on/off.
+The visual fix starts enabled. The default toggle key is **;** (semicolon), and it can be rebound in **Options → Controls → Key Binds**. The Mod Menu configuration displays the current binding dynamically.
+
+A second keybind, **Toggle Cooldown Indicator**, is included for quickly toggling the vanilla cooldown indicator. It is **Unbound by default** and can also be assigned in the Controls screen.
+
+The Mod Menu configuration can independently control the master feature, status messages, cooldown indicator, and whether the main toggle hotkey is active.
 
 ## Historical source lineage
 
@@ -26,4 +30,4 @@ Animatium is GPL-3.0 with the Minecraft Linking Exception; this project follows 
 
 ## 26.2 development notes
 
-Minecraft 26.2 uses the unobfuscated game classes and Fabric's Mojang-mapping toolchain. The project uses Java 25, Gradle 9.6.1, Fabric Loom 1.17, Fabric Loader 0.19.3, and Fabric API 0.158.0+26.2.
+Minecraft 26.2 uses unobfuscated game classes. The project uses Java 25, Gradle 9.6.1, Fabric Loom 1.17, Fabric Loader 0.19.3, and Fabric API 0.158.0+26.2.
