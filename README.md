@@ -16,7 +16,7 @@ The visual fix starts enabled. Press **L** to toggle it on/off.
 
 The core behaviour is a derivative reimplementation of Animatium's removed `highAttackSpeedVisual` implementation from the `1.21.10/development` branch:
 
->> [src/main/java/org/visuals/legacy/animatium/mixins/v1/rendering/items/MixinItemInHandRenderer.java](https://github.com/Legacy-Visuals-Project/Animatium/blob/1.21.10/development/src/main/java/org/visuals/legacy/animatium/mixins/v1/rendering/items/MixinItemInHandRenderer.java)
+> [src/main/java/org/visuals/legacy/animatium/mixins/v1/rendering/items/MixinItemInHandRenderer.java](https://github.com/Legacy-Visuals-Project/Animatium/blob/1.21.10/development/src/main/java/org/visuals/legacy/animatium/mixins/v1/rendering/items/MixinItemInHandRenderer.java)
 
 Historical method: `animatium$highAttackSpeedVisual`
 
