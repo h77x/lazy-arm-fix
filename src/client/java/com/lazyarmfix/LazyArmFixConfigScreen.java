@@ -67,7 +67,7 @@ public final class LazyArmFixConfigScreen extends Screen {
     public void onClose() {
         LazyArmFixConfig.save();
         if (this.minecraft != null) {
-            this.minecraft.setScreen(this.parent);
+            this.minecraft.gui.setScreen(this.parent);
         }
     }
 }
