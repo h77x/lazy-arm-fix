@@ -1,5 +1,3 @@
-import org.gradle.api.initialization.resolve.RepositoriesMode
-
 pluginManagement {
     repositories {
         maven { url = 'https://maven.fabricmc.net/' }
@@ -8,12 +6,8 @@ pluginManagement {
     }
 }
 
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        maven { url = 'https://maven.fabricmc.net/' }
-        mavenCentral()
-    }
-}
+// Fabric Loom adds its own project repository during plugin application.
+// Do not enable Gradle's settings-level repository enforcement here, because
+// it conflicts with Loom's required repository setup on current Gradle 9.x.
 
 rootProject.name = 'lazy-arm-fix'
