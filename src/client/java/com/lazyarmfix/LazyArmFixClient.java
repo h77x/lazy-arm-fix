@@ -31,7 +31,7 @@ public final class LazyArmFixClient implements ClientModInitializer {
 
                 if (client.player != null) {
                     String status = LazyArmFixMixinState.ENABLED ? "enabled" : "disabled";
-                    client.player.displayClientMessage(
+                    client.gui.hud.setOverlayMessage(
                             Component.literal("Lazy Arm Fix " + status),
                             true
                     );
