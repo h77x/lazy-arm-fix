@@ -25,14 +25,25 @@ public final class LazyArmFixClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (TOGGLE_KEY.consumeClick()) {
-                LazyArmFixMixinState.ENABLED = !LazyArmFixMixinState.ENABLED;
+        LazyArmFixConfig.load();
 
-                if (client.player != null) {
-                    String status = LazyArmFixMixinState.ENABLED ? "enabled" : "disabled";
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (!LazyArmFixConfig.hotkeyEnabled) {
+                return;
+            }
+
+            while (TOGGLE_KEY.consumeClick()) {
+                LazyArmFixConfig.enabled = !LazyArmFixConfig.enabled;
+                LazyArmFixConfig.save();
+
+                if (client.player != null && LazyArmFixConfig.showToggleStatusMessage) {
+                    String status = LazyArmFixConfig.enabled ? "enabled" : "disabled";
                     client.gui.hud.setOverlayMessage(
-                            Component.literal("Lazy Arm Fix " + status),
+                            Component.translatable(
+                                    LazyArmFixConfig.enabled
+                                            ? "message.lazy_arm_fix.enabled"
+                                            : "message.lazy_arm_fix.disabled"
+                            ),
                             true
                     );
                 }
