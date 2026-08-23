@@ -18,6 +18,7 @@ public final class LazyArmFixConfig {
     public static boolean showToggleStatusMessage = true;
     public static boolean showCooldownIndicator = true;
     public static boolean hotkeyEnabled = true;
+    public static boolean cooldownHotkeyEnabled = true;
 
     private LazyArmFixConfig() {
     }
@@ -36,6 +37,7 @@ public final class LazyArmFixConfig {
             showToggleStatusMessage = getBoolean(properties, "showToggleStatusMessage", true);
             showCooldownIndicator = getBoolean(properties, "showCooldownIndicator", true);
             hotkeyEnabled = getBoolean(properties, "hotkeyEnabled", true);
+            cooldownHotkeyEnabled = getBoolean(properties, "cooldownHotkeyEnabled", true);
         } catch (IOException | RuntimeException exception) {
             LazyArmFix.LOGGER.warn("Failed to load Lazy Arm Fix configuration; using defaults.", exception);
         }
@@ -49,6 +51,7 @@ public final class LazyArmFixConfig {
         properties.setProperty("showToggleStatusMessage", Boolean.toString(showToggleStatusMessage));
         properties.setProperty("showCooldownIndicator", Boolean.toString(showCooldownIndicator));
         properties.setProperty("hotkeyEnabled", Boolean.toString(hotkeyEnabled));
+        properties.setProperty("cooldownHotkeyEnabled", Boolean.toString(cooldownHotkeyEnabled));
 
         try {
             Files.createDirectories(FILE.getParent());
@@ -67,6 +70,7 @@ public final class LazyArmFixConfig {
         showToggleStatusMessage = true;
         showCooldownIndicator = true;
         hotkeyEnabled = true;
+        cooldownHotkeyEnabled = true;
         save();
     }
 
