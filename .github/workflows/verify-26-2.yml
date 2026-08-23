@@ -30,13 +30,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.1'
-          cache-read-only: true
+          cache-read-only: false
+
+      - name: Show build configuration
+        run: ./gradlew printBuildInfo --no-daemon --stacktrace
 
       - name: Build
-        run: gradle build --no-daemon
-
-      - name: Print build information
-        run: gradle printBuildInfo --no-daemon
+        run: ./gradlew clean build --no-daemon --stacktrace --info
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
@@ -44,3 +44,8 @@ jobs:
           name: lazy-arm-fix-26.2
           path: build/libs/lazy-arm-fix-*.jar
           if-no-files-found: error
+          retention-days: 30
+
+      - name: List build outputs
+        if: always()
+        run: ls -lah build/libs || true
