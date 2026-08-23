@@ -1,6 +1,6 @@
 # Lazy Arm Fix
-
-A small Minecraft 26.2 Fabric client mod restoring Animatium's removed **Force High Attack Speed Visual** feature.
+Fixes your lazy minecraft arm.
+> <sub>A small Minecraft 26.2 Fabric client mod restoring Animatium's removed **Force High Attack Speed Visual** feature.</sub>
 
 ## Behaviour
 
