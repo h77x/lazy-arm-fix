@@ -18,31 +18,61 @@ public final class LazyArmFixClient implements ClientModInitializer {
             new KeyMapping(
                     "key.lazy_arm_fix.toggle",
                     InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_L,
+                    GLFW.GLFW_KEY_SEMICOLON,
                     CATEGORY
             )
     );
+
+    private static final KeyMapping TOGGLE_COOLDOWN_INDICATOR_KEY = KeyMappingHelper.registerKeyMapping(
+            new KeyMapping(
+                    "key.lazy_arm_fix.toggle_cooldown_indicator",
+                    InputConstants.Type.KEYSYM,
+                    InputConstants.UNKNOWN.getValue(),
+                    CATEGORY
+            )
+    );
+
+    public static Component getToggleKeyMessage() {
+        return TOGGLE_KEY.getTranslatedKeyMessage();
+    }
+
+    public static Component getCooldownIndicatorKeyMessage() {
+        return TOGGLE_COOLDOWN_INDICATOR_KEY.getTranslatedKeyMessage();
+    }
 
     @Override
     public void onInitializeClient() {
         LazyArmFixConfig.load();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (!LazyArmFixConfig.hotkeyEnabled) {
-                return;
+            if (LazyArmFixConfig.hotkeyEnabled) {
+                while (TOGGLE_KEY.consumeClick()) {
+                    LazyArmFixConfig.enabled = !LazyArmFixConfig.enabled;
+                    LazyArmFixConfig.save();
+
+                    if (client.player != null && LazyArmFixConfig.showToggleStatusMessage) {
+                        client.gui.hud.setOverlayMessage(
+                                Component.translatable(
+                                        LazyArmFixConfig.enabled
+                                                ? "message.lazy_arm_fix.enabled"
+                                                : "message.lazy_arm_fix.disabled"
+                                ),
+                                true
+                        );
+                    }
+                }
             }
 
-            while (TOGGLE_KEY.consumeClick()) {
-                LazyArmFixConfig.enabled = !LazyArmFixConfig.enabled;
+            while (TOGGLE_COOLDOWN_INDICATOR_KEY.consumeClick()) {
+                LazyArmFixConfig.showCooldownIndicator = !LazyArmFixConfig.showCooldownIndicator;
                 LazyArmFixConfig.save();
 
                 if (client.player != null && LazyArmFixConfig.showToggleStatusMessage) {
-                    String status = LazyArmFixConfig.enabled ? "enabled" : "disabled";
                     client.gui.hud.setOverlayMessage(
                             Component.translatable(
-                                    LazyArmFixConfig.enabled
-                                            ? "message.lazy_arm_fix.enabled"
-                                            : "message.lazy_arm_fix.disabled"
+                                    LazyArmFixConfig.showCooldownIndicator
+                                            ? "message.lazy_arm_fix.cooldown_indicator_enabled"
+                                            : "message.lazy_arm_fix.cooldown_indicator_disabled"
                             ),
                             true
                     );
