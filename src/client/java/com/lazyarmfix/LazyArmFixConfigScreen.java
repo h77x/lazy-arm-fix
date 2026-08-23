@@ -20,7 +20,7 @@ public final class LazyArmFixConfigScreen extends Screen {
         int y = this.height / 2 - 83;
 
         this.addRenderableWidget(Button.builder(optionText("enabled"), button -> {
-            LazyArmFixConfig.enabled = !LazyArmFixConfigConfig.enabled;
+            LazyArmFixConfig.enabled = !LazyArmFixConfig.enabled;
             LazyArmFixConfig.save();
             button.setMessage(optionText("enabled"));
         }).bounds(left, y, width, 20).build());
