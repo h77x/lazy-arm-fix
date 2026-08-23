@@ -16,6 +16,9 @@
     ],
     "client": [
       "com.lazyarmfix.LazyArmFixClient"
+    ],
+    "modmenu": [
+      "com.lazyarmfix.LazyArmFixModMenu"
     ]
   },
   "mixins": [
