@@ -63,19 +63,21 @@ public final class LazyArmFixClient implements ClientModInitializer {
                 }
             }
 
-            while (TOGGLE_COOLDOWN_INDICATOR_KEY.consumeClick()) {
-                LazyArmFixConfig.showCooldownIndicator = !LazyArmFixConfig.showCooldownIndicator;
-                LazyArmFixConfig.save();
+            if (LazyArmFixConfig.cooldownHotkeyEnabled) {
+                while (TOGGLE_COOLDOWN_INDICATOR_KEY.consumeClick()) {
+                    LazyArmFixConfig.showCooldownIndicator = !LazyArmFixConfig.showCooldownIndicator;
+                    LazyArmFixConfig.save();
 
-                if (client.player != null && LazyArmFixConfig.showToggleStatusMessage) {
-                    client.gui.hud.setOverlayMessage(
-                            Component.translatable(
-                                    LazyArmFixConfig.showCooldownIndicator
-                                            ? "message.lazy_arm_fix.cooldown_indicator_enabled"
-                                            : "message.lazy_arm_fix.cooldown_indicator_disabled"
-                            ),
-                            true
-                    );
+                    if (client.player != null && LazyArmFixConfig.showToggleStatusMessage) {
+                        client.gui.hud.setOverlayMessage(
+                                Component.translatable(
+                                        LazyArmFixConfig.showCooldownIndicator
+                                                ? "message.lazy_arm_fix.cooldown_indicator_enabled"
+                                                : "message.lazy_arm_fix.cooldown_indicator_disabled"
+                                ),
+                                true
+                        );
+                    }
                 }
             }
         });
