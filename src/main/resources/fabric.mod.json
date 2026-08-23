@@ -4,9 +4,10 @@
   "version": "${version}",
   "name": "Lazy Arm Fix",
   "description": "Restores Animatium's removed Force High Attack Speed Visual on Minecraft 26.2.",
-  "authors": ["Lazy Arm Fix contributors", "Legacy-Visuals-Project / Animatium source lineage"],
+  "authors": ["h77x / LazyArmFix", "Legacy-Visuals-Project / Animatium source lineage"],
   "contact": {
-    "sources": "https://github.com/Legacy-Visuals-Project/Animatium"
+    "sources": "https://github.com/h77x/lazy-arm-fix",
+    "original": "https://github.com/Legacy-Visuals-Project/Animatium/blob/1.21.10/development/src/main/java/org/visuals/legacy/animatium/mixins/v1/rendering/items/MixinItemInHandRenderer.java"
   },
   "license": "GPL-3.0-with-linking-exception",
   "environment": "client",
