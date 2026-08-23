@@ -28,6 +28,6 @@ Upstream: https://github.com/Legacy-Visuals-Project/Animatium
 
 Animatium is GPL-3.0 with the Minecraft Linking Exception; this project follows the same license family for the derivative implementation.
 
-## 26.2 development notes
+## Development notes
 
-Minecraft 26.2 uses unobfuscated game classes. The project uses Java 25, Gradle 9.6.1, Fabric Loom 1.17, Fabric Loader 0.19.3, and Fabric API 0.158.0+26.2.
+Minecraft 26.2 uses unobfuscated game classes. This project uses Java 25, Gradle 9.6.1, Fabric Loom 1.17, Fabric Loader 0.19.3, and Fabric API 0.158.0+26.2.
