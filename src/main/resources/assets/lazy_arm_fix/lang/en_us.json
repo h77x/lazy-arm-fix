@@ -1,13 +1,18 @@
 {
   "key.categories.lazy_arm_fix": "Lazy Arm Fix",
   "key.lazy_arm_fix.toggle": "Toggle Lazy Arm Fix",
+  "key.lazy_arm_fix.toggle_cooldown_indicator": "Toggle Cooldown Indicator",
   "screen.lazy_arm_fix.title": "Lazy Arm Fix Settings",
   "config.lazy_arm_fix.on": "ON",
   "config.lazy_arm_fix.off": "OFF",
   "config.lazy_arm_fix.option.enabled": "Enable Lazy Arm Fix: %s",
   "config.lazy_arm_fix.option.showToggleStatusMessage": "Show Toggle Status Message: %s",
   "config.lazy_arm_fix.option.showCooldownIndicator": "Show Cooldown Indicator: %s",
-  "config.lazy_arm_fix.option.hotkeyEnabled": "Enable Toggle Hotkey (L): %s",
+  "config.lazy_arm_fix.option.hotkeyEnabled": "Enable Toggle Hotkey (%s): %s",
+  "config.lazy_arm_fix.option.hotkeyBinding": "Lazy Arm Fix Toggle Key (%s): %s",
+  "config.lazy_arm_fix.option.cooldownHotkeyBinding": "Cooldown Indicator Toggle Key (%s)",
   "message.lazy_arm_fix.enabled": "Lazy Arm Fix enabled",
-  "message.lazy_arm_fix.disabled": "Lazy Arm Fix disabled"
+  "message.lazy_arm_fix.disabled": "Lazy Arm Fix disabled",
+  "message.lazy_arm_fix.cooldown_indicator_enabled": "Cooldown indicator enabled",
+  "message.lazy_arm_fix.cooldown_indicator_disabled": "Cooldown indicator disabled"
 }
