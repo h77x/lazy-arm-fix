@@ -19,11 +19,15 @@
     ]
   },
   "mixins": [
-    "lazy_arm_fix.mixins.json"
+    {
+      "config": "lazy_arm_fix.mixins.json",
+      "environment": "client"
+    }
   ],
   "depends": {
-    "fabricloader": ">=0.19.0",
-    "minecraft": "26.2",
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.2",
+    "java": ">=25",
     "fabric-api": "*"
   }
 }
