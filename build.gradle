@@ -10,8 +10,10 @@ base {
 }
 
 repositories {
-    // Loom provides the essential Minecraft/Fabric repositories automatically.
-    // Add repositories here only for additional third-party dependencies.
+    maven {
+        name = "Terraformers"
+        url = "https://maven.terraformersmc.com/"
+    }
 }
 
 loom {
@@ -29,6 +31,7 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 
 processResources {
@@ -53,6 +56,6 @@ java {
 tasks.register('printBuildInfo') {
     doLast {
         println "Lazy Arm Fix ${project.version} for Minecraft ${project.minecraft_version}"
-        println "Fabric Loader ${project.loader_version} / Fabric API ${project.fabric_api_version} / Loom ${project.loom_version}"
+        println "Fabric Loader ${project.loader_version} / Fabric API ${project.fabric_api_version} / Loom ${project.loom_version} / Mod Menu ${project.modmenu_version}"
     }
 }
