@@ -33,10 +33,10 @@ jobs:
           cache-read-only: false
 
       - name: Show build configuration
-        run: ./gradlew printBuildInfo --no-daemon --stacktrace
+        run: gradle printBuildInfo --no-daemon --stacktrace
 
       - name: Build
-        run: ./gradlew clean build --no-daemon --stacktrace --info
+        run: gradle clean build --no-daemon --stacktrace --info
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
