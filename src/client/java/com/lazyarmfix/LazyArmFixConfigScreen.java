@@ -17,10 +17,10 @@ public final class LazyArmFixConfigScreen extends Screen {
     protected void init() {
         int width = 300;
         int left = (this.width - width) / 2;
-        int y = this.height / 2 - 70;
+        int y = this.height / 2 - 83;
 
         this.addRenderableWidget(Button.builder(optionText("enabled"), button -> {
-            LazyArmFixConfig.enabled = !LazyArmFixConfig.enabled;
+            LazyArmFixConfig.enabled = !LazyArmFixConfigConfig.enabled;
             LazyArmFixConfig.save();
             button.setMessage(optionText("enabled"));
         }).bounds(left, y, width, 20).build());
@@ -43,8 +43,11 @@ public final class LazyArmFixConfigScreen extends Screen {
             button.setMessage(optionText("hotkeyEnabled"));
         }).bounds(left, y + 81, width, 20).build());
 
+        this.addRenderableWidget(Button.builder(hotkeyText(), button -> { }).bounds(left, y + 108, width, 20).build());
+        this.addRenderableWidget(Button.builder(cooldownHotkeyText(), button -> { }).bounds(left, y + 135, width, 20).build());
+
         this.addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> this.onClose())
-                .bounds(left, y + 118, width, 20)
+                .bounds(left, y + 169, width, 20)
                 .build());
     }
 
@@ -60,6 +63,21 @@ public final class LazyArmFixConfigScreen extends Screen {
         return Component.translatable(
                 "config.lazy_arm_fix.option." + key,
                 Component.translatable(value ? "config.lazy_arm_fix.on" : "config.lazy_arm_fix.off")
+        );
+    }
+
+    private static Component hotkeyText() {
+        return Component.translatable(
+                "config.lazy_arm_fix.option.hotkeyBinding",
+                LazyArmFixClient.getToggleKeyMessage(),
+                Component.translatable(LazyArmFixConfig.hotkeyEnabled ? "config.lazy_arm_fix.on" : "config.lazy_arm_fix.off")
+        );
+    }
+
+    private static Component cooldownHotkeyText() {
+        return Component.translatable(
+                "config.lazy_arm_fix.option.cooldownHotkeyBinding",
+                LazyArmFixClient.getCooldownIndicatorKeyMessage()
         );
     }
 
