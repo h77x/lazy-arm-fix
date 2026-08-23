@@ -8,6 +8,8 @@ Minecraft 26.2 replaced the old first-person renderer input used by this feature
 
 This is deliberately **visual-only**. It does not change `attack_speed`, attack timing, damage, server rules, or multiplayer hit validation.
 
+TLDR: Makes your arm swing fast instead of being cooled down like in pre-1.9 versions of Minecraft.
+
 ## Toggle
 
 The visual fix starts enabled. The default toggle key is **;** (semicolon), and it can be rebound in **Options → Controls → Key Binds**. The Mod Menu configuration displays the current binding dynamically.
