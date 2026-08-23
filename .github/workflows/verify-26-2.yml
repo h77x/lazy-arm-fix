@@ -37,3 +37,10 @@ jobs:
 
       - name: Print build information
         run: gradle printBuildInfo --no-daemon
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: lazy-arm-fix-26.2
+          path: build/libs/lazy-arm-fix-*.jar
+          if-no-files-found: error
