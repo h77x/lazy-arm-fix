@@ -31,7 +31,6 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 
 processResources {
@@ -44,18 +43,19 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    it.options.release = 25
+    options.release = Integer.parseInt(project.java_version)
 }
 
 java {
     withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = JavaVersion.toVersion(project.java_version)
+    targetCompatibility = JavaVersion.toVersion(project.java_version)
 }
 
 tasks.register('printBuildInfo') {
     doLast {
         println "Lazy Arm Fix ${project.version} for Minecraft ${project.minecraft_version}"
-        println "Fabric Loader ${project.loader_version} / Fabric API ${project.fabric_api_version} / Loom ${project.loom_version} / Mod Menu ${project.modmenu_version}"
+        println "Fabric Loader ${project.loader_version} / Fabric API ${project.fabric_api_version} / Loom ${project.loom_version}"
+        println "Java bytecode target ${project.java_version}"
     }
 }
