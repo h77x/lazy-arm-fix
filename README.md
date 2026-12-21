@@ -47,6 +47,6 @@ Animatium is GPL-3.0 with the Minecraft Linking Exception; this project follows 
 
 ## Development
 
-The default build uses Minecraft 26.4.1, Java 25, Gradle 9.6.1, Fabric Loom 1.20-SNAPSHOT, Fabric Loader 0.20.1, and Fabric API 0.170.0+26.4.1.
+The default build uses Minecraft 26.4.1, Java 25, Gradle 9.9.4, Fabric Loom 1.20-SNAPSHOT, Fabric Loader 0.20.1, and Fabric API 0.170.0+26.4.1.
 
 CI builds the same sources against Minecraft 26.2, 26.3, and 26.4.1 with their matching Fabric API and Mod Menu versions.
