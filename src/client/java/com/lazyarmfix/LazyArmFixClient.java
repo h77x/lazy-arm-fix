@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 public final class LazyArmFixClient implements ClientModInitializer {
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
@@ -17,8 +16,7 @@ public final class LazyArmFixClient implements ClientModInitializer {
     private static final KeyMapping TOGGLE_KEY = KeyMappingHelper.registerKeyMapping(
             new KeyMapping(
                     "key.lazy_arm_fix.toggle",
-                    InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_SEMICOLON,
+                    semicolonKeyCode(),
                     CATEGORY
             )
     );
@@ -26,11 +24,23 @@ public final class LazyArmFixClient implements ClientModInitializer {
     private static final KeyMapping TOGGLE_COOLDOWN_INDICATOR_KEY = KeyMappingHelper.registerKeyMapping(
             new KeyMapping(
                     "key.lazy_arm_fix.toggle_cooldown_indicator",
-                    InputConstants.Type.KEYSYM,
                     InputConstants.UNKNOWN.getValue(),
                     CATEGORY
             )
     );
+
+    /**
+     * Mojang changed keyboard input from GLFW keycodes to SDL scancodes in
+     * 26.3. Read the runtime's own constant so the same source keeps the
+     * semicolon default on both input systems (59 on GLFW, 51 on SDL).
+     */
+    private static int semicolonKeyCode() {
+        try {
+            return InputConstants.class.getField("KEY_SEMICOLON").getInt(null);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not resolve the semicolon key code", exception);
+        }
+    }
 
     public static Component getToggleKeyMessage() {
         return TOGGLE_KEY.getTranslatedKeyMessage();
