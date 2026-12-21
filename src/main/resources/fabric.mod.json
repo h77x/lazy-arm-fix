@@ -16,9 +16,6 @@
     ],
     "client": [
       "com.lazyarmfix.LazyArmFixClient"
-    ],
-    "modmenu": [
-      "com.lazyarmfix.LazyArmFixModMenu"
     ]
   },
   "mixins": [
@@ -27,18 +24,10 @@
       "environment": "client"
     }
   ],
-  "custom": {
-    "modmenu": {
-      "links": {
-        "modmenu.modrinth": "https://modrinth.com/project/lazy-arm-fix"
-      },
-      "update_checker": true
-    }
-  },
   "depends": {
-    "fabricloader": ">=0.19.3",
-    "minecraft": ">=26.2",
-    "java": ">=25",
+    "fabricloader": ">=0.18.1",
+    "minecraft": ">=1.21.11",
+    "java": ">=21",
     "fabric-api": "*"
   }
 }
