@@ -1,7 +1,6 @@
 package com.lazyarmfix.mixin;
 
 import com.lazyarmfix.LazyArmFixConfig;
-import net.minecraft.client.gui.Hud;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
