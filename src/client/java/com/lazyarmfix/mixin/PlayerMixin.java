@@ -1,28 +1,25 @@
 package com.lazyarmfix.mixin;
 
 import com.lazyarmfix.LazyArmFixMixinState;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Keep the first-person hand raised after an attack.
- *
- * getItemSwapScale(float) is shared by Minecraft 26.2, 26.3 and 26.4.1.
- * Only LocalPlayer uses the result for the local first-person hand animation,
- * so server-side and remote Player instances retain vanilla behaviour.
+ * 1.21.11's released Fabric runtime uses intermediary names. Loom remaps this
+ * optional named target to that runtime namespace when building the universal JAR.
  */
-@Mixin(Player.class)
-public abstract class PlayerMixin {
+@Pseudo
+@Mixin(targets = "net.minecraft.world.entity.player.Player")
+public abstract class PlayerLegacyMixin {
     @Inject(method = "getItemSwapScale(F)F", at = @At("HEAD"), cancellable = true)
-    private void lazyArmFix$keepLocalHandRaised(
+    private void lazyArmFix$keepHandRaised(
             float partialTick,
             CallbackInfoReturnable<Float> cir
     ) {
-        if ((Object) this instanceof LocalPlayer && LazyArmFixMixinState.ENABLED) {
+        if (LazyArmFixMixinState.ENABLED) {
             cir.setReturnValue(partialTick);
         }
     }
