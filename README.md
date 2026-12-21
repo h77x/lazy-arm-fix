@@ -8,12 +8,9 @@ A small client-side Fabric mod restoring Animatium's removed **Force High Attack
 
 The current build targets **Minecraft 26.4.1** and is designed to support **26.2 and newer** with the same JAR.
 
-Minecraft changed the first-person hand-equip update path in 26.3:
+The first-person renderer changed in 26.3, but the hand animation still calls the same `Player.getItemSwapScale(float)` method in 26.2, 26.3 and 26.4.1.
 
-- **26.2:** `ItemInHandRenderer.tick()` reads `LocalPlayer.getItemSwapScale(float)`.
-- **26.3 and newer:** `FirstPersonHandsAndItems.tick()` reads that same method.
-
-Lazy Arm Fix contains one small optional redirect for each path. Only the hook present in the running game applies. The two hooks share the same toggle and configuration; there is no version-detection library or compatibility framework.
+Lazy Arm Fix modifies that shared method only for the local client player. This means one small Mixin covers the old and new renderer paths without renderer-specific redirects, a version-detection library or a compatibility framework.
 
 The mixins are optional so a later Minecraft version can still load the mod if Mojang moves these internals. An unrecognised future renderer may mean the visual fix is inactive until the hook is updated; an open-ended version range cannot guarantee future game internals.
 
