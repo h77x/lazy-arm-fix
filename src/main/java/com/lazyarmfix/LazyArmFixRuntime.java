@@ -10,7 +10,12 @@ public final class LazyArmFixRuntime {
 
     public static float getAttackStrengthScale(Object player, float partialTick) {
         try {
-            Method method = player.getClass().getMethod("getAttackStrengthScale", float.class);
+            String methodName = MinecraftNames.mapMethodName(
+                    "net.minecraft.world.entity.player.Player",
+                    "getAttackStrengthScale",
+                    "(F)F"
+            );
+            Method method = player.getClass().getMethod(methodName, float.class);
             Object value = method.invoke(player, partialTick);
             return ((Number) value).floatValue();
         } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException exception) {
