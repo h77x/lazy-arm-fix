@@ -4,31 +4,44 @@
 
 A small client-side Fabric mod restoring Animatium's removed **Force High Attack Speed Visual** feature.
 
-## Minecraft compatibility
+## One JAR for old and modern Minecraft
 
-The current build targets **Minecraft 26.4.1** and is designed to support **26.2 and newer** with the same JAR.
+The universal artifact is built once against the oldest supported API and Java 21 bytecode:
 
-The first-person renderer changed in 26.3, but the hand animation still calls the same `Player.getItemSwapScale(float)` method in 26.2, 26.3 and 26.4.1.
+- Minecraft **1.21.11** through **26.4.1**
+- Fabric Loader **0.18.1+**
+- Fabric API installed for the running Minecraft version
+- Java **21+** (Minecraft 26.x itself supplies/runs on Java 25)
 
-Lazy Arm Fix modifies that shared method only for the local client player. This means one small Mixin covers the old and new renderer paths without renderer-specific redirects, a version-detection library or a compatibility framework.
+The same JAR covers the tested 1.21.11, 26.2, 26.3 and 26.4.1 versions. Metadata is open-ended from 1.21.11, but a future Minecraft release can still change internal methods and require a hook update.
 
-The mixins are optional so a later Minecraft version can still load the mod if Mojang moves these internals. An unrecognised future renderer may mean the visual fix is inactive until the hook is updated; an open-ended version range cannot guarantee future game internals.
+### Why this can be one JAR
 
-**Minecraft 1.21.11 is not included in this 26.x JAR.** It has the same `getItemSwapScale(float)` game method, but uses the older renderer and Java 21 runtime line. Supporting it safely needs a separately built legacy artifact rather than claiming this Java 25 / 26.x build is binary-compatible.
+The arm fix uses `Player.getItemSwapScale(float)`, which is present from 1.21.11 through the tested 26.x releases. Fabric 1.21.11 and 26.x use different runtime naming namespaces, so the JAR contains two tiny optional mixins for that same method: one remapped for the older runtime and one using the named 26.x class. The same small split is used for the HUD class rename. There is no version detection library, multi-version build framework or separate release JAR.
+
+The keybind registration bridges the old `KeyBindingHelper` and new `KeyMappingHelper` names through reflection. Minecraft's own semicolon-key constant is read at runtime, preserving the default key across the GLFW-to-SDL input change. The rest of the client bootstrap avoids static links to Minecraft classes so the Java 21 bytecode remains usable across both naming eras.
 
 ## Behaviour
 
-The mod overrides the item-swap scale used for the first-person hand-height animation. When enabled, the hand stays raised instead of dipping after attacks.
+The visual fix is enabled by default. It holds the first-person hand up after attacks without changing attack speed, damage, hit validation or server-side combat logic.
 
-This is deliberately **visual-only**. It does not change `attack_speed`, attack timing, damage, server rules, or multiplayer hit validation.
+**Main toggle:** `; ` (semicolon), configurable under Options → Controls → Key Binds.
 
-## Toggle
+**Cooldown indicator toggle:** unbound by default, configurable under Options → Controls → Key Binds.
 
-The visual fix starts enabled. The default toggle key is **;** (semicolon), and it can be rebound in **Options → Controls → Key Binds**. The Mod Menu configuration displays the current binding dynamically.
+## Configuration
 
-A second keybind, **Toggle Cooldown Indicator**, is included for quickly toggling the vanilla cooldown indicator. It is **Unbound by default** and can also be assigned in the Controls screen.
+The Mod Menu screen is not included in the universal JAR because the Screen/GUI classes are part of the different Minecraft mapping namespaces. The existing settings are still persisted in:
 
-The Mod Menu configuration can independently control the master feature, status messages, cooldown indicator, and whether the main toggle hotkey is active.
+`config/lazy_arm_fix.properties`
+
+The main toggle, status message display, cooldown indicator and both hotkey switches remain available through this file and the controls screen.
+
+## Build and verification
+
+The CI workflow compiles the same source against 1.21.11, 26.2, 26.3 and 26.4.1. The downloadable universal JAR is built once against 1.21.11 and uses Java 21 bytecode, which is also accepted by Java 25.
+
+The source uses Fabric Loader 0.18.1, Fabric API 0.141.7+1.21.11 and Mod Menu is no longer a required build/runtime dependency.
 
 ## Historical source lineage
 
@@ -36,14 +49,4 @@ The core behaviour is a derivative reimplementation of Animatium's removed `high
 
 [`MixinItemInHandRenderer.java`](https://github.com/Legacy-Visuals-Project/Animatium/blob/1.21.10/development/src/main/java/org/visuals/legacy/animatium/mixins/v1/rendering/items/MixinItemInHandRenderer.java)
 
-Historical method: `animatium$highAttackSpeedVisual`
-
-Upstream: https://github.com/Legacy-Visuals-Project/Animatium
-
 Animatium is GPL-3.0 with the Minecraft Linking Exception; this project follows the same license family for the derivative implementation.
-
-## Development
-
-The default build uses Minecraft 26.4.1, Java 25, Gradle 9.9.4, Fabric Loom 1.20-SNAPSHOT, Fabric Loader 0.20.1, and Fabric API 0.170.0+26.4.1.
-
-CI builds the same sources against Minecraft 26.2, 26.3, and 26.4.1 with their matching Fabric API and Mod Menu versions.
