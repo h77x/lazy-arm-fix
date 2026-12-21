@@ -30,18 +30,22 @@ public final class MinecraftNames {
         if (namespaces.contains("named")) {
             return "named";
         }
+        String runtimeNamespace = MAPPINGS.getCurrentRuntimeNamespace();
+        if (namespaces.contains(runtimeNamespace)) {
+            return runtimeNamespace;
+        }
         throw new IllegalStateException(
-                "Fabric mapping resolver exposes neither official nor named namespace: " + namespaces
+                "No usable mapping namespace: " + namespaces + " (runtime=" + runtimeNamespace + ")"
         );
     }
 
     public static Class<?> loadClass(String mojangName) throws ClassNotFoundException {
-        String runtimeName = MAPPINGS.mapClassName(SOURCE_NAMESPACE, mojangName(mojangName));
+        String runtimeName = MAPPINGS.mapClassName(SOURCE_NAMESPACE, toBinaryName(mojangName));
         return Class.forName(runtimeName, true, MinecraftNames.class.getClassLoader());
     }
 
     // Kept separate so all mapping calls take a binary (dot-separated) name.
-    private static String moj pulangName(String name) {
+    private static String toBinaryName(String name) {
         return name.replace('/', '.');
     }
 
