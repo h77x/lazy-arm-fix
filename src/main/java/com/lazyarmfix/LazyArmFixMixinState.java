@@ -6,9 +6,8 @@ public final class LazyArmFixMixinState {
     }
 
     /**
-     * When true, ItemInHandRenderer receives the partial-tick argument instead
-     * of the player's real attack cooldown scale, matching Animatium's old
-     * highAttackSpeedVisual implementation.
+     * When true, the first-person item-swap scale receives the partial-tick
+     * argument instead of the player's real attack cooldown scale.
      */
     public static boolean ENABLED = true;
 }
