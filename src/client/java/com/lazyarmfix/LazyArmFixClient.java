@@ -2,7 +2,6 @@ package com.lazyarmfix;
 
 import net.fabricmc.api.ClientModInitializer;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -16,19 +15,17 @@ import java.lang.reflect.Proxy;
  * key-mapping and client-event API differences.
  */
 public final class LazyArmFixClient implements ClientModInitializer {
-    private static final KeyBindingCompat TOGGLE_KEY = KeyBindingCompat.create(
-            "key.lazy_arm_fix.toggle",
-            true
-    );
-
-    private static final KeyBindingCompat TOGGLE_COOLDOWN_INDICATOR_KEY = KeyBindingCompat.create(
-            "key.lazy_arm_fix.toggle_cooldown_indicator",
-            false
-    );
+    private static KeyBindingCompat toggleKey;
+    private static KeyBindingCompat toggleCooldownIndicatorKey;
 
     @Override
     public void onInitializeClient() {
         LazyArmFixConfig.load();
+        toggleKey = KeyBindingCompat.create("key.lazy_arm_fix.toggle", true);
+        toggleCooldownIndicatorKey = KeyBindingCompat.create(
+                "key.lazy_arm_fix.toggle_cooldown_indicator",
+                false
+        );
         registerEndClientTick();
     }
 
@@ -79,7 +76,7 @@ public final class LazyArmFixClient implements ClientModInitializer {
 
     private static void handleClientTick(Object client) {
         if (LazyArmFixConfig.hotkeyEnabled) {
-            while (TOGGLE_KEY.consumeClick()) {
+            while (toggleKey.consumeClick()) {
                 LazyArmFixConfig.enabled = !LazyArmFixConfig.enabled;
                 LazyArmFixConfig.save();
 
@@ -95,7 +92,7 @@ public final class LazyArmFixClient implements ClientModInitializer {
         }
 
         if (LazyArmFixConfig.cooldownHotkeyEnabled) {
-            while (TOGGLE_COOLDOWN_INDICATOR_KEY.consumeClick()) {
+            while (toggleCooldownIndicatorKey.consumeClick()) {
                 LazyArmFixConfig.showCooldownIndicator = !LazyArmFixConfig.showCooldownIndicator;
                 LazyArmFixConfig.save();
 
