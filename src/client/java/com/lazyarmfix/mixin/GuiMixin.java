@@ -4,6 +4,7 @@ import com.lazyarmfix.LazyArmFixConfig;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
@@ -11,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * Controls the vanilla attack cooldown indicator without removing the rest of
  * the crosshair or hotbar.
  */
-@Mixin(Hud.class)
+@Pseudo
+@Mixin(targets = "net.minecraft.client.gui.Hud")
 public abstract class GuiMixin {
     @Redirect(
             method = {"extractCrosshair", "extractHotbarAndDecorations"},
