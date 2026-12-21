@@ -5,9 +5,10 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "ItemInHandRendererMixin",
+    "FirstPersonHandsAndItemsMixin",
     "GuiMixin"
   ],
   "injectors": {
-    "defaultRequire": 1
+    "defaultRequire": 0
   }
 }
