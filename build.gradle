@@ -19,10 +19,6 @@ repositories {
 loom {
     splitEnvironmentSourceSets()
 
-    mixin {
-        defaultRefmapName = "lazy_arm_fix.refmap.json"
-    }
-
     mods {
         "lazy_arm_fix" {
             sourceSet sourceSets.main
