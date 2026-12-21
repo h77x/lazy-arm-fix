@@ -1,10 +1,11 @@
-name: Verify Minecraft 26.2
+name: Verify supported Minecraft versions
 
 on:
   push:
     branches:
       - main
       - 'develop/**'
+      - 'port/**'
   pull_request:
   workflow_dispatch:
 
@@ -13,7 +14,24 @@ permissions:
 
 jobs:
   build:
+    name: Minecraft ${{ matrix.minecraft }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: '26.2'
+            loader: '0.19.3'
+            fabric_api: '0.161.2+26.2'
+            modmenu: '20.0.5'
+          - minecraft: '26.3'
+            loader: '0.20.1'
+            fabric_api: '0.170.0+26.3'
+            modmenu: '21.0.3'
+          - minecraft: '26.4.1'
+            loader: '0.20.1'
+            fabric_api: '0.170.0+26.4.1'
+            modmenu: '22.0.0-rc.3'
 
     steps:
       - name: Check out repository
@@ -30,22 +48,27 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.1'
-          cache-read-only: false
 
       - name: Show build configuration
-        run: gradle printBuildInfo --no-daemon --stacktrace
+        run: |
+          echo "Minecraft: ${{ matrix.minecraft }}"
+          echo "Fabric Loader: ${{ matrix.loader }}"
+          echo "Fabric API: ${{ matrix.fabric_api }}"
+          echo "Mod Menu: ${{ matrix.modmenu }}"
 
       - name: Build
-        run: gradle clean build --no-daemon --stacktrace --info
+        run: >
+          gradle
+          -Pminecraft_version="${{ matrix.minecraft }}"
+          -Ploader_version="${{ matrix.loader }}"
+          -Pfabric_api_version="${{ matrix.fabric_api }}"
+          -Pmodmenu_version="${{ matrix.modmenu }}"
+          clean build --no-daemon --stacktrace
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: lazy-arm-fix-26.2
+          name: lazy-arm-fix-${{ matrix.minecraft }}
           path: build/libs/lazy-arm-fix-*.jar
           if-no-files-found: error
           retention-days: 30
-
-      - name: List build outputs
-        if: always()
-        run: ls -lah build/libs || true
