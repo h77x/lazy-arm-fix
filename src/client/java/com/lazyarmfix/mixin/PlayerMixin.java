@@ -17,12 +17,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(Player.class)
 public abstract class PlayerMixin {
-    @Inject(method = "getItemSwapScale", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getItemSwapScale(F)F", at = @At("HEAD"), cancellable = true)
     private void lazyArmFix$keepLocalHandRaised(
             float partialTick,
             CallbackInfoReturnable<Float> cir
     ) {
-        if (this instanceof LocalPlayer && LazyArmFixMixinState.ENABLED) {
+        if ((Object) this instanceof LocalPlayer && LazyArmFixMixinState.ENABLED) {
             cir.setReturnValue(partialTick);
         }
     }
