@@ -2,7 +2,6 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.lazyarmfix.mixin",
-  "refmap": "lazy_arm_fix.refmap.json",
   "compatibilityLevel": "JAVA_25",
   "client": [
     "PlayerMixin",
