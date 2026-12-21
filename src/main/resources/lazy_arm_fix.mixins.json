@@ -4,8 +4,7 @@
   "package": "com.lazyarmfix.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "ItemInHandRendererMixin",
-    "FirstPersonHandsAndItemsMixin",
+    "PlayerMixin",
     "GuiMixin"
   ],
   "injectors": {
