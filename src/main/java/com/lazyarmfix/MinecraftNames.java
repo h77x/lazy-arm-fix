@@ -11,6 +11,7 @@ import java.lang.reflect.Method;
  * uses its readable Mojang names.
  */
 public final class MinecraftNames {
+    private static volatile Class<?> localPlayerClass;
     private static final boolean INTERMEDIARY =
             "intermediary".equals(FabricLoader.getInstance()
                     .getMappingResolver()
@@ -21,6 +22,23 @@ public final class MinecraftNames {
 
     public static boolean usesIntermediaryNames() {
         return INTERMEDIARY;
+    }
+
+    /** True only for the client-controlled player whose first-person hand is rendered. */
+    public static boolean isLocalPlayer(Object player) {
+        try {
+            Class<?> type = localPlayerClass;
+            if (type == null) {
+                type = loadClass(
+                        "net.minecraft.client.player.LocalPlayer",
+                        "net.minecraft.class_746"
+                );
+                localPlayerClass = type;
+            }
+            return type.isInstance(player);
+        } catch (ClassNotFoundException | LinkageError exception) {
+            return false;
+        }
     }
 
     public static Class<?> loadClass(String mojangName, String intermediaryName)
