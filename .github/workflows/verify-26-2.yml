@@ -149,10 +149,10 @@ jobs:
 
           unzip -l dist/lazy-arm-fix-1.2.2.jar | grep -F 'com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class'
           unzip -l dist/lazy-arm-fix-1.2.2.jar | grep -F 'com/lazyarmfix/modern/LazyArmFixConfigScreenModern.class'
-          unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -F 'com/lazyarmfix/mixin/HeldItemLegacyMixin.class'
-          unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -F 'com/lazyarmfix/mixin/GuiModern261Mixin.class'
+          unzip -l dist/lazy-arm-fix-1.2.2.jar | grep -F 'com/lazyarmfix/mixin/HeldItemLegacyMixin.class'
+          unzip -l dist/lazy-arm-fix-1.2.2.jar | grep -F 'com/lazyarmfix/mixin/GuiModern261Mixin.class'
 
-          if unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -q 'com/terraformersmc/modmenu/api/'; then
+          if unzip -l dist/lazy-arm-fix-1.2.2.jar | grep -q 'com/terraformersmc/modmenu/api/'; then
             echo "Compile-only Mod Menu stubs leaked into the distributable."
             exit 1
           fi
@@ -161,6 +161,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lazy-arm-fix-universal-1.20.2-to-26.4.1
-          path: dist/lazy-arm-fix-1.2.1.jar
+          path: dist/lazy-arm-fix-1.2.2.jar
           if-no-files-found: error
           retention-days: 30
