@@ -1,6 +1,7 @@
 package com.lazyarmfix.mixin;
 
 import com.lazyarmfix.LazyArmFixMixinState;
+import com.lazyarmfix.MinecraftNames;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -20,7 +21,7 @@ public abstract class PlayerLegacyMixin {
             float partialTick,
             CallbackInfoReturnable<Float> cir
     ) {
-        if (LazyArmFixMixinState.ENABLED) {
+        if (LazyArmFixMixinState.ENABLED && MinecraftNames.isLocalPlayer(this)) {
             cir.setReturnValue(partialTick);
         }
     }
