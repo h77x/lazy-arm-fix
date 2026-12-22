@@ -8,13 +8,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 1.21.11's released Fabric runtime uses intermediary names. Loom remaps this
- * optional named target to that runtime namespace when building the universal JAR.
+ * 1.21.11 production uses Fabric's intermediary namespace. The target and
+ * method are written directly in that namespace, so this mixin needs no
+ * generated refmap and is ignored on Mojang-named 26.x runtimes.
  */
 @Pseudo
-@Mixin(targets = "net.minecraft.world.entity.player.Player")
+@Mixin(targets = "net.minecraft.class_1657", remap = false)
 public abstract class PlayerLegacyMixin {
-    @Inject(method = "getItemSwapScale(F)F", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "method_75194(F)F", at = @At("HEAD"), cancellable = true, remap = false)
     private void lazyArmFix$keepHandRaised(
             float partialTick,
             CallbackInfoReturnable<Float> cir
