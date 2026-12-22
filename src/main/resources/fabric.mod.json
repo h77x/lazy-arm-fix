@@ -27,6 +27,14 @@
       "environment": "client"
     }
   ],
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.modrinth": "https://modrinth.com/project/lazy-arm-fix"
+      },
+      "update_checker": true
+    }
+  },
   "depends": {
     "fabricloader": ">=0.17.2",
     "minecraft": ">=1.20.2",
