@@ -9,10 +9,7 @@ import java.lang.reflect.Proxy;
 
 /**
  * Client bootstrap kept free of statically linked Minecraft client types.
- *
- * The same Java 21 bytecode can therefore run with 1.21.11's intermediary
- * names and 26.x's Mojang names. Reflection is limited to the small Fabric
- * key-mapping and client-event API differences.
+ * Reflection adapts the older intermediary-mapped client and modern 26.x API.
  */
 public final class LazyArmFixClient implements ClientModInitializer {
     private static KeyBindingCompat toggleKey;
@@ -75,7 +72,7 @@ public final class LazyArmFixClient implements ClientModInitializer {
     }
 
     private static void handleClientTick(Object client) {
-        if (LazyArmFixConfig.hotkeyEnabled) {
+        if (LazyArmFixConfig.hotkeyEnabled && toggleKey != null) {
             while (toggleKey.consumeClick()) {
                 LazyArmFixConfig.enabled = !LazyArmFixConfig.enabled;
                 LazyArmFixConfig.save();
@@ -91,7 +88,7 @@ public final class LazyArmFixClient implements ClientModInitializer {
             }
         }
 
-        if (LazyArmFixConfig.cooldownHotkeyEnabled) {
+        if (LazyArmFixConfig.cooldownHotkeyEnabled && toggleCooldownIndicatorKey != null) {
             while (toggleCooldownIndicatorKey.consumeClick()) {
                 LazyArmFixConfig.showCooldownIndicator = !LazyArmFixConfig.showCooldownIndicator;
                 LazyArmFixConfig.save();
@@ -111,54 +108,54 @@ public final class LazyArmFixClient implements ClientModInitializer {
     private static boolean hasPlayer(Object client) {
         return MinecraftNames.readOptionalField(
                 client,
-                "net.minecraft.client.Minecraft",
                 "player",
-                "Lnet/minecraft/client/player/LocalPlayer;"
+                "field_1724"
         ) != null;
     }
 
     private static void showStatusMessage(Object client, String translationKey) {
         try {
-            Class<?> componentClass = MinecraftNames.loadClass("net.minecraft.network.chat.Component");
-            String factoryName = MinecraftNames.mapMethodName(
+            Class<?> componentClass = MinecraftNames.loadClass(
                     "net.minecraft.network.chat.Component",
-                    "translatable",
-                    "(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;"
+                    "net.minecraft.class_2561"
             );
+            String factoryName = MinecraftNames.methodName("translatable", "method_43471");
             Object message = componentClass.getMethod(factoryName, String.class)
                     .invoke(null, translationKey);
 
-            Object gui = MinecraftNames.readField(
-                    client,
-                    "net.minecraft.client.Minecraft",
-                    "gui",
-                    "Lnet/minecraft/client/gui/Gui;"
-            );
-
-            Object hud = MinecraftNames.readOptionalField(
-                    gui,
-                    "net.minecraft.client.gui.Gui",
-                    "hud",
-                    "Lnet/minecraft/client/gui/Hud;"
-            );
+            Object gui = MinecraftNames.readField(client, "gui", "field_1705");
+            Object hud = null;
+            if (!MinecraftNames.usesIntermediaryNames()) {
+                hud = MinecraftNames.readOptionalField(gui, "hud", "hud");
+            }
 
             Object target = hud == null ? gui : hud;
-            String owner = hud == null
-                    ? "net.minecraft.client.gui.Gui"
-                    : "net.minecraft.client.gui.Hud";
-
-            Method setter = MinecraftNames.findMethod(
-                    target.getClass(),
-                    owner,
-                    "setOverlayMessage",
-                    "(Lnet/minecraft/network/chat/Component;Z)V",
-                    componentClass,
-                    boolean.class
-            );
+            String setterName = MinecraftNames.methodName("setOverlayMessage", "method_1758");
+            Method setter = findTwoArgumentOverlayMethod(target.getClass(), setterName, componentClass);
             setter.invoke(target, message, true);
         } catch (ReflectiveOperationException | RuntimeException exception) {
             LazyArmFix.LOGGER.debug("Could not display Lazy Arm Fix status message.", exception);
         }
+    }
+
+    private static Method findTwoArgumentOverlayMethod(
+            Class<?> type,
+            String name,
+            Class<?> componentClass
+    ) throws NoSuchMethodException {
+        for (Class<?> current = type; current != null; current = current.getSuperclass()) {
+            for (Method method : current.getDeclaredMethods()) {
+                Class<?>[] parameters = method.getParameterTypes();
+                if (method.getName().equals(name)
+                        && parameters.length == 2
+                        && parameters[0].isAssignableFrom(componentClass)
+                        && parameters[1] == boolean.class) {
+                    method.setAccessible(true);
+                    return method;
+                }
+            }
+        }
+        throw new NoSuchMethodException(type.getName() + "#" + name);
     }
 
     private static Method findSingleArgumentMethod(Class<?> type, String name, Class<?> argumentType)
@@ -181,7 +178,7 @@ public final class LazyArmFixClient implements ClientModInitializer {
         throw new NoSuchMethodException(type.getName() + "#" + name);
     }
 
-    /** Small adapter for the pre-26.3 and 26.3+ Fabric key-mapping APIs. */
+    /** Tiny adapter for the older KeyBindingHelper and modern KeyMappingHelper. */
     private static final class KeyBindingCompat {
         private final Object mapping;
         private final Method consumeClick;
@@ -193,49 +190,41 @@ public final class LazyArmFixClient implements ClientModInitializer {
 
         static KeyBindingCompat create(String translationKey, boolean useSemicolon) {
             try {
-                Class<?> mappingClass = MinecraftNames.loadClass("net.minecraft.client.KeyMapping");
-                Class<?> categoryClass = MinecraftNames.loadClass("net.minecraft.client.KeyMapping$Category");
-                Class<?> identifierClass = MinecraftNames.loadClass("net.minecraft.resources.Identifier");
-                Class<?> inputClass = MinecraftNames.loadClass("com.mojang.blaze3d.platform.InputConstants");
-
-                String identifierFactoryName = MinecraftNames.mapMethodName(
+                Class<?> mappingClass = MinecraftNames.loadClass(
+                        "net.minecraft.client.KeyMapping",
+                        "net.minecraft.class_304"
+                );
+                Class<?> categoryClass = MinecraftNames.loadClass(
+                        "net.minecraft.client.KeyMapping$Category",
+                        "net.minecraft.class_304$class_11900"
+                );
+                Class<?> identifierClass = MinecraftNames.loadClass(
                         "net.minecraft.resources.Identifier",
+                        "net.minecraft.class_2960"
+                );
+                Class<?> inputClass = MinecraftNames.loadClass(
+                        "com.mojang.blaze3d.platform.InputConstants",
+                        "com.mojang.blaze3d.platform.InputConstants"
+                );
+
+                String identifierFactoryName = MinecraftNames.methodName(
                         "fromNamespaceAndPath",
-                        "(Ljava/lang/String;Ljava/lang/String;)Lnet/minecraft/resources/Identifier;"
+                        "method_60655"
                 );
                 Object identifier = identifierClass
                         .getMethod(identifierFactoryName, String.class, String.class)
                         .invoke(null, "lazy_arm_fix", "main");
 
-                String categoryFactoryName = MinecraftNames.mapMethodName(
-                        "net.minecraft.client.KeyMapping$Category",
-                        "register",
-                        "(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/KeyMapping$Category;"
-                );
+                String categoryFactoryName = MinecraftNames.methodName("register", "method_74698");
                 Object category = categoryClass.getMethod(categoryFactoryName, identifierClass)
                         .invoke(null, identifier);
 
                 int keyCode;
                 if (useSemicolon) {
-                    String fieldName = MinecraftNames.mapFieldName(
-                            "com.mojang.blaze3d.platform.InputConstants",
-                            "KEY_SEMICOLON",
-                            "I"
-                    );
-                    keyCode = inputClass.getField(fieldName).getInt(null);
+                    keyCode = inputClass.getField("KEY_SEMICOLON").getInt(null);
                 } else {
-                    String unknownFieldName = MinecraftNames.mapFieldName(
-                            "com.mojang.blaze3d.platform.InputConstants",
-                            "UNKNOWN",
-                            "Lcom/mojang/blaze3d/platform/InputConstants$Key;"
-                    );
-                    Object unknown = inputClass.getField(unknownFieldName).get(null);
-                    String valueMethodName = MinecraftNames.mapMethodName(
-                            "com.mojang.blaze3d.platform.InputConstants$Key",
-                            "getValue",
-                            "()I"
-                    );
-                    keyCode = ((Number) unknown.getClass().getMethod(valueMethodName).invoke(unknown)).intValue();
+                    Object unknown = inputClass.getField("UNKNOWN").get(null);
+                    keyCode = ((Number) unknown.getClass().getMethod("getValue").invoke(unknown)).intValue();
                 }
 
                 Object mapping = mappingClass
@@ -243,13 +232,9 @@ public final class LazyArmFixClient implements ClientModInitializer {
                         .newInstance(translationKey, keyCode, category);
 
                 registerWithFabric(mappingClass, mapping);
-                String consumeMethodName = MinecraftNames.mapMethodName(
-                        "net.minecraft.client.KeyMapping",
-                        "consumeClick",
-                        "()Z"
-                );
-                Method consumeClick = mappingClass.getMethod(consumeMethodName);
-                return new KeyBindingCompat(mapping, consumeClick);
+                String consumeName = MinecraftNames.methodName("consumeClick", "method_1436");
+                Method consume = mappingClass.getMethod(consumeName);
+                return new KeyBindingCompat(mapping, consume);
             } catch (ReflectiveOperationException | RuntimeException exception) {
                 LazyArmFix.LOGGER.warn("Could not register key binding '{}'.", translationKey, exception);
                 return new KeyBindingCompat(null, null);
@@ -258,16 +243,27 @@ public final class LazyArmFixClient implements ClientModInitializer {
 
         private static void registerWithFabric(Class<?> mappingClass, Object mapping)
                 throws ReflectiveOperationException {
-            String[][] helpers = {
-                    {
-                            "net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper",
-                            "registerKeyMapping"
-                    },
-                    {
-                            "net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper",
-                            "registerKeyBinding"
+            String[][] helpers = MinecraftNames.usesIntermediaryNames()
+                    ? new String[][]{
+                            {
+                                    "net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper",
+                                    "registerKeyBinding"
+                            },
+                            {
+                                    "net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper",
+                                    "registerKeyMapping"
+                            }
                     }
-            };
+                    : new String[][]{
+                            {
+                                    "net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper",
+                                    "registerKeyMapping"
+                            },
+                            {
+                                    "net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper",
+                                    "registerKeyBinding"
+                            }
+                    };
 
             for (String[] helper : helpers) {
                 try {
