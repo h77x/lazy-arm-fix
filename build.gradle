@@ -10,6 +10,9 @@ base {
 }
 
 repositories {
+    // Prefer canonical Maven Central before Minecraft's library mirror for shared artifacts.
+    mavenCentral()
+
     maven {
         name = "TerraformersMC"
         url = "https://maven.terraformersmc.com/"
