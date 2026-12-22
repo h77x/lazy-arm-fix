@@ -22,6 +22,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - minecraft: '1.20.2'
+            loader: '0.17.2'
+            loom: '1.20-SNAPSHOT'
+            yarn: '1.20.2+build.4'
+          - minecraft: '1.20.4'
+            loader: '0.17.2'
+            loom: '1.20-SNAPSHOT'
+            yarn: '1.20.4+build.3'
+          - minecraft: '1.21.1'
+            loader: '0.17.2'
+            loom: '1.20-SNAPSHOT'
+            yarn: '1.21.1+build.3'
+          - minecraft: '1.21.4'
+            loader: '0.17.2'
+            loom: '1.20-SNAPSHOT'
+            yarn: '1.21.4+build.1'
+          - minecraft: '1.21.8'
+            loader: '0.17.2'
+            loom: '1.20-SNAPSHOT'
+            yarn: '1.21.8+build.1'
+          - minecraft: '1.21.9'
+            loader: '0.17.2'
+            loom: '1.20-SNAPSHOT'
+            yarn: '1.21.9+build.1'
           - minecraft: '1.21.10'
             loader: '0.17.2'
             loom: '1.20-SNAPSHOT'
@@ -120,10 +144,10 @@ jobs:
           unzip -p "$LEGACY_JAR" com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class > build/legacy-classes/com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class
           test -s build/legacy-classes/com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class
 
-          cp "$MODERN_JAR" dist/lazy-arm-fix-1.2.1.jar
-          jar uf dist/lazy-arm-fix-1.2.1.jar -C build/legacy-classes com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class
+          cp "$MODERN_JAR" dist/lazy-arm-fix-1.2.2.jar
+          jar uf dist/lazy-arm-fix-1.2.2.jar -C build/legacy-classes com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class
 
-          unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -F 'com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class'
+          unzip -l dist/lazy-arm-fix-1.2.2.jar | grep -F 'com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class'
           unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -F 'com/lazyarmfix/modern/LazyArmFixConfigScreenModern.class'
           unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -F 'com/lazyarmfix/mixin/HeldItemLegacyMixin.class'
           unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -F 'com/lazyarmfix/mixin/GuiModern261Mixin.class'
@@ -136,7 +160,7 @@ jobs:
       - name: Upload the single universal JAR
         uses: actions/upload-artifact@v4
         with:
-          name: lazy-arm-fix-universal-1.21.10-to-26.4.1
+          name: lazy-arm-fix-universal-1.20.2-to-26.4.1
           path: dist/lazy-arm-fix-1.2.1.jar
           if-no-files-found: error
           retention-days: 30
