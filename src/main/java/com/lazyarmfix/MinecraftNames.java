@@ -1,77 +1,67 @@
 package com.lazyarmfix;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.MappingResolver;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.Collection;
 
 /**
- * Resolves Mojang-named Minecraft symbols to the active Fabric runtime.
- *
- * Production 1.21.x normally runs in the intermediary namespace; the modern
- * 26.x releases use Mojang names. "official" is the common source namespace
- * available to the runtime resolver in both cases.
+ * Resolves the small set of Minecraft symbols needed by the reflective
+ * client bootstrap. Released 1.21.11 Fabric uses intermediary names; 26.x
+ * uses its readable Mojang names.
  */
 public final class MinecraftNames {
-    private static final MappingResolver MAPPINGS =
-            FabricLoader.getInstance().getMappingResolver();
-    private static final String SOURCE_NAMESPACE = chooseSourceNamespace();
+    private static final boolean INTERMEDIARY =
+            "intermediary".equals(FabricLoader.getInstance()
+                    .getMappingResolver()
+                    .getCurrentRuntimeNamespace());
 
     private MinecraftNames() {
     }
 
-    private static String chooseSourceNamespace() {
-        Collection<String> namespaces = MAPPINGS.getNamespaces();
-        if (namespaces.contains("official")) {
-            return "official";
-        }
-        if (namespaces.contains("named")) {
-            return "named";
-        }
-        String runtimeNamespace = MAPPINGS.getCurrentRuntimeNamespace();
-        if (namespaces.contains(runtimeNamespace)) {
-            return runtimeNamespace;
-        }
-        throw new IllegalStateException(
-                "No usable mapping namespace: " + namespaces + " (runtime=" + runtimeNamespace + ")"
+    public static boolean usesIntermediaryNames() {
+        return INTERMEDIARY;
+    }
+
+    public static Class<?> loadClass(String mojangName, String intermediaryName)
+            throws ClassNotFoundException {
+        return Class.forName(
+                INTERMEDIARY ? intermediaryName : mojangName,
+                true,
+                MinecraftNames.class.getClassLoader()
         );
     }
 
-    public static Class<?> loadClass(String mojangName) throws ClassNotFoundException {
-        String runtimeName = MAPPINGS.mapClassName(SOURCE_NAMESPACE, toBinaryName(mojangName));
-        return Class.forName(runtimeName, true, MinecraftNames.class.getClassLoader());
+    public static String methodName(String mojangName, String intermediaryName) {
+        return INTERMEDIARY ? intermediaryName : mojangName;
     }
 
-    // Kept separate so all mapping calls take a binary (dot-separated) name.
-    private static String toBinaryName(String name) {
-        return name.replace('/', '.');
+    public static String fieldName(String mojangName, String intermediaryName) {
+        return INTERMEDIARY ? intermediaryName : mojangName;
     }
 
-    public static String mapMethodName(String owner, String name, String descriptor) {
-        return MAPPINGS.mapMethodName(SOURCE_NAMESPACE, owner, name, descriptor);
+    public static Object readField(
+            Object receiver,
+            String mojangName,
+            String intermediaryName
+    ) throws ReflectiveOperationException {
+        return readFieldByName(receiver, fieldName(mojangName, intermediaryName));
     }
 
-    public static String mapFieldName(String owner, String name, String descriptor) {
-        return MAPPINGS.mapFieldName(SOURCE_NAMESPACE, owner, name, descriptor);
-    }
-
-    public static Object readField(Object receiver, String owner, String name, String descriptor)
-            throws ReflectiveOperationException {
-        String runtimeName = mapFieldName(owner, name, descriptor);
-        return readFieldByName(receiver, runtimeName);
-    }
-
-    public static Object readOptionalField(Object receiver, String owner, String name, String descriptor) {
+    public static Object readOptionalField(
+            Object receiver,
+            String mojangName,
+            String intermediaryName
+    ) {
         try {
-            return readField(receiver, owner, name, descriptor);
-        } catch (ReflectiveOperationException exception) {
+            return readField(receiver, mojangName, intermediaryName);
+        } catch (ReflectiveOperationException | RuntimeException exception) {
             return null;
         }
     }
 
-    public static Object readFieldByName(Object receiver, String name) throws ReflectiveOperationException {
+    private static Object readFieldByName(Object receiver, String name)
+            throws ReflectiveOperationException {
         for (Class<?> current = receiver.getClass(); current != null; current = current.getSuperclass()) {
             try {
                 Field field = current.getDeclaredField(name);
@@ -86,18 +76,17 @@ public final class MinecraftNames {
 
     public static Method findMethod(
             Class<?> type,
-            String owner,
-            String name,
-            String descriptor,
+            String mojangName,
+            String intermediaryName,
             Class<?>... parameterTypes
     ) throws NoSuchMethodException {
-        String runtimeName = mapMethodName(owner, name, descriptor);
+        String resolvedName = methodName(mojangName, intermediaryName);
         try {
-            return type.getMethod(runtimeName, parameterTypes);
+            return type.getMethod(resolvedName, parameterTypes);
         } catch (NoSuchMethodException ignored) {
             for (Class<?> current = type; current != null; current = current.getSuperclass()) {
                 try {
-                    Method method = current.getDeclaredMethod(runtimeName, parameterTypes);
+                    Method method = current.getDeclaredMethod(resolvedName, parameterTypes);
                     method.setAccessible(true);
                     return method;
                 } catch (NoSuchMethodException ignoredAgain) {
@@ -105,6 +94,6 @@ public final class MinecraftNames {
                 }
             }
         }
-        throw new NoSuchMethodException(type.getName() + "#" + runtimeName);
+        throw new NoSuchMethodException(type.getName() + "#" + resolvedName);
     }
 }
