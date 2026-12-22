@@ -30,10 +30,9 @@ loom {
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    // Mod Menu is optional at runtime. This is compile-time API only.
-    compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
-    // Fabric API is a required runtime dependency in fabric.mod.json, but no
-    // Fabric API classes are statically linked by the universal source code.
+    // Remap the optional Mod Menu API into the active Minecraft mappings.
+    // It is a dev/compile dependency only and is not bundled in the output JAR.
+    modImplementation "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 
 processResources {
