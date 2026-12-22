@@ -2,7 +2,7 @@
   "key.category.lazy_arm_fix.main": "Lazy Arm Fix",
   "key.categories.lazy_arm_fix": "Lazy Arm Fix",
   "key.lazy_arm_fix.toggle": "Toggle Lazy Arm Fix",
-  "key.lazy_arm_fix.toggle_cooldown_indicator": "Toggle Cooldown Indicator",
+  "key.lazy_arm_fix.toggle_cooldown_indicator_unbound": "Toggle Cooldown Indicator",
   "screen.lazy_arm_fix.title": "Lazy Arm Fix Settings",
   "config.lazy_arm_fix.on": "ON",
   "config.lazy_arm_fix.off": "OFF",
