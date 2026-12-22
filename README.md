@@ -17,7 +17,7 @@ The same JAR covers the tested 1.21.11, 26.2, 26.3 and 26.4.1 versions. Metadata
 
 ### Why this can be one JAR
 
-The arm fix uses `Player.getItemSwapScale(float)`, which is present from 1.21.11 through the tested 26.x releases. Fabric 1.21.11 and 26.x use different runtime naming namespaces, so the JAR contains two tiny optional mixins for that same method: one remapped for the older runtime and one using the named 26.x class. The same small split is used for the HUD class rename. There is no version detection library, multi-version build framework or separate release JAR.
+The arm fix changes only the client-controlled player's hand-equip progress. Fabric 1.21.11 and 26.x use different runtime naming namespaces, so the JAR contains tiny optional mixins for the two runtime names of the same hook. The older mixins use their direct intermediary IDs; the 26.x mixins use Mojang names. The same small split handles the HUD class rename. A single cached class check keeps the effect local-player-only. There is no version-detection library, multi-version build framework or separate release JAR.
 
 The keybind registration bridges the old `KeyBindingHelper` and new `KeyMappingHelper` names through reflection. Minecraft's own semicolon-key constant is read at runtime, preserving the default key across the GLFW-to-SDL input change. The rest of the client bootstrap avoids static links to Minecraft classes so the Java 21 bytecode remains usable across both naming eras.
 
