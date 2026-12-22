@@ -111,9 +111,10 @@ public final class LazyArmFixConfigScreen extends Screen {
             return false;
         }
 
+        String mappedSetterName = MinecraftNames.methodName("setScreen", "method_1507");
         for (Class<?> type = owner.getClass(); type != null; type = type.getSuperclass()) {
             for (Method method : type.getDeclaredMethods()) {
-                if (method.getName().equals("setScreen")
+                if ((method.getName().equals("setScreen") || method.getName().equals(mappedSetterName))
                         && method.getParameterCount() == 1
                         && method.getParameterTypes()[0].isInstance(parent)) {
                     try {
