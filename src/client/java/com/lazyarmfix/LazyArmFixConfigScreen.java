@@ -4,6 +4,13 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
+
 /** Vanilla-style configuration screen exposed through Mod Menu. */
 public final class LazyArmFixConfigScreen extends Screen {
     private static final int WIDTH = 320;
@@ -88,8 +95,58 @@ public final class LazyArmFixConfigScreen extends Screen {
     @Override
     public void onClose() {
         LazyArmFixConfig.save();
-        if (this.minecraft != null) {
-            this.minecraft.setScreen(parent);
+        Set<Object> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+        if (!findAndSetParent(this, visited, 0)) {
+            LazyArmFix.LOGGER.warn("Could not locate the active screen setter; falling back to the default close handler.");
+            super.onClose();
         }
+    }
+
+    /**
+     * GUI navigation moved between Minecraft's client and GUI/HUD objects.
+     * Find the current setter without linking to any version-specific client field.
+     */
+    private boolean findAndSetParent(Object owner, Set<Object> visited, int depth) {
+        if (owner == null || depth > 2 || !visited.add(owner)) {
+            return false;
+        }
+
+        for (Class<?> type = owner.getClass(); type != null; type = type.getSuperclass()) {
+            for (Method method : type.getDeclaredMethods()) {
+                if (method.getName().equals("setScreen")
+                        && method.getParameterCount() == 1
+                        && method.getParameterTypes()[0].isInstance(parent)) {
+                    try {
+                        method.setAccessible(true);
+                        method.invoke(owner, parent);
+                        return true;
+                    } catch (ReflectiveOperationException | RuntimeException ignored) {
+                        // Try another candidate.
+                    }
+                }
+            }
+        }
+
+        if (depth == 2) {
+            return false;
+        }
+
+        for (Class<?> type = owner.getClass(); type != null; type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || field.getType().isPrimitive()) {
+                    continue;
+                }
+                try {
+                    field.setAccessible(true);
+                    Object nested = field.get(owner);
+                    if (nested != null && nested != parent && findAndSetParent(nested, visited, depth + 1)) {
+                        return true;
+                    }
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                    // Continue searching the remaining client/gui fields.
+                }
+            }
+        }
+        return false;
     }
 }
