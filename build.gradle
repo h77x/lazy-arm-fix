@@ -32,6 +32,8 @@ loom {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    // Keep the same Mojang-named GUI API available on 1.21.11 and 26.x.
+    mappings loom.officialMojangMappings()
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 }
 
