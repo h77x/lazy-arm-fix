@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - main
-      - 'develop/**'
-      - 'port/**'
   pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: universal-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
