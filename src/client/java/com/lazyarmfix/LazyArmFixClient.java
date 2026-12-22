@@ -1,11 +1,17 @@
 package com.lazyarmfix;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 
+import java.io.IOException;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
 /**
  * Client bootstrap kept free of statically linked Minecraft client types.
@@ -15,9 +21,13 @@ public final class LazyArmFixClient implements ClientModInitializer {
     private static KeyBindingCompat toggleKey;
     private static KeyBindingCompat toggleCooldownIndicatorKey;
 
+    private static final String COOLDOWN_INDICATOR_KEY_ID =
+            "key.lazy_arm_fix.toggle_cooldown_indicator_unbound";
+
     @Override
     public void onInitializeClient() {
         LazyArmFixConfig.load();
+        boolean migratedLegacyCooldownBinding = migrateLegacyCooldownBinding();
 
         // Fabric categories are singletons: register this identifier once,
         // then reuse the same Category instance for both key mappings.
@@ -27,14 +37,16 @@ public final class LazyArmFixClient implements ClientModInitializer {
                 "KEY_SEMICOLON",
                 "field_31945",
                 category,
+                false,
                 false
         );
         toggleCooldownIndicatorKey = KeyBindingCompat.create(
-                "key.lazy_arm_fix.toggle_cooldown_indicator_unbound",
+                COOLDOWN_INDICATOR_KEY_ID,
                 "KEY_C",
                 "field_32017",
                 category,
-                true
+                true,
+                migratedLegacyCooldownBinding
         );
 
         registerEndClientTick();
@@ -48,6 +60,48 @@ public final class LazyArmFixClient implements ClientModInitializer {
     /** Returns the current display label for the cooldown toggle key, if available. */
     public static Object getCooldownIndicatorKeyMessage() {
         return toggleCooldownIndicatorKey == null ? "Unbound" : toggleCooldownIndicatorKey.getTranslatedKeyMessage();
+    }
+
+    /**
+     * Minecraft 26.3 moved InputConstants.UNKNOWN from -1 to 0 for SDL.
+     * Repair the saved -1 representation from earlier builds before the game
+     * can reapply it to this key mapping.
+     *
+     * @return true when this launch found a stale saved binding and the live
+     *         mapping should also be reset to UNKNOWN.
+     */
+    private static boolean migrateLegacyCooldownBinding() {
+        Path optionsFile = FabricLoader.getInstance().getGameDir().resolve("options.txt");
+        if (!Files.isRegularFile(optionsFile)) {
+            return false;
+        }
+
+        try {
+            List<String> lines = Files.readAllLines(optionsFile, StandardCharsets.UTF_8);
+            boolean migrated = false;
+            for (int i = 0; i < lines.size(); i++) {
+                String line = lines.get(i);
+                if (line.contains(COOLDOWN_INDICATOR_KEY_ID) && line.endsWith("key.keyboard.-1")) {
+                    lines.set(i, line.substring(0, line.length() - "key.keyboard.-1".length())
+                            + "key.keyboard.unknown");
+                    migrated = true;
+                }
+            }
+
+            if (migrated) {
+                Files.write(optionsFile, lines, StandardCharsets.UTF_8);
+                LazyArmFix.LOGGER.info(
+                        "Migrated the saved Toggle Cooldown Indicator binding from the legacy -1 keycode to unbound."
+                );
+            }
+            return migrated;
+        } catch (IOException exception) {
+            LazyArmFix.LOGGER.warn(
+                    "Could not migrate the saved Toggle Cooldown Indicator binding in options.txt.",
+                    exception
+            );
+            return false;
+        }
     }
 
     private static void registerEndClientTick() {
@@ -266,7 +320,8 @@ public final class LazyArmFixClient implements ClientModInitializer {
                 String mojangKeyField,
                 String intermediaryKeyField,
                 Object category,
-                boolean unboundByDefault
+                boolean unboundByDefault,
+                boolean resetSavedUnboundBinding
         ) {
             if (category == null) {
                 return new KeyBindingCompat(null, null, null);
@@ -282,16 +337,28 @@ public final class LazyArmFixClient implements ClientModInitializer {
                         "net.minecraft.class_3675"
                 );
 
+                Object unknownKey = null;
                 int keyCode;
                 if (unboundByDefault) {
-                    // -1 is the native UNKNOWN key code on both legacy and modern clients.
-                    // Register the mapping anyway so it appears in Controls and users can bind it.
-                    keyCode = -1;
+                    // The correct UNKNOWN code is platform/version-specific:
+                    // -1 on GLFW-based releases, 0 on the SDL-based 26.3+ releases.
+                    unknownKey = getUnknownKey(inputClass);
+                    keyCode = getKeyValue(unknownKey);
                 } else {
                     String keyField = MinecraftNames.fieldName(mojangKeyField, intermediaryKeyField);
                     keyCode = inputClass.getField(keyField).getInt(null);
                 }
                 Object mapping = createNativeKeyMapping(mappingClass, inputClass, keyCode, category, translationKey);
+
+                // If an earlier build wrote key.keyboard.-1 to options.txt,
+                // force this existing mapping back to the platform's actual UNKNOWN object.
+                if (resetSavedUnboundBinding && unknownKey != null) {
+                    Method setKey = mappingClass.getMethod(
+                            MinecraftNames.methodName("setKey", "method_1422"),
+                            unknownKey.getClass()
+                    );
+                    setKey.invoke(mapping, unknownKey);
+                }
 
                 registerWithFabric(mappingClass, mapping);
                 String consumeName = MinecraftNames.methodName("consumeClick", "method_1436");
@@ -303,6 +370,16 @@ public final class LazyArmFixClient implements ClientModInitializer {
                 LazyArmFix.LOGGER.warn("Could not register key binding '{}'.", translationKey, exception);
                 return new KeyBindingCompat(null, null, null);
             }
+        }
+
+        private static Object getUnknownKey(Class<?> inputClass) throws ReflectiveOperationException {
+            String fieldName = MinecraftNames.fieldName("UNKNOWN", "field_16237");
+            return inputClass.getField(fieldName).get(null);
+        }
+
+        private static int getKeyValue(Object key) throws ReflectiveOperationException {
+            String methodName = MinecraftNames.methodName("getValue", "method_1444");
+            return ((Number) key.getClass().getMethod(methodName).invoke(key)).intValue();
         }
 
         private static Object createNativeKeyMapping(
