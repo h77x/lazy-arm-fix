@@ -148,7 +148,7 @@ jobs:
           jar uf dist/lazy-arm-fix-1.2.2.jar -C build/legacy-classes com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class
 
           unzip -l dist/lazy-arm-fix-1.2.2.jar | grep -F 'com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class'
-          unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -F 'com/lazyarmfix/modern/LazyArmFixConfigScreenModern.class'
+          unzip -l dist/lazy-arm-fix-1.2.2.jar | grep -F 'com/lazyarmfix/modern/LazyArmFixConfigScreenModern.class'
           unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -F 'com/lazyarmfix/mixin/HeldItemLegacyMixin.class'
           unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -F 'com/lazyarmfix/mixin/GuiModern261Mixin.class'
 
