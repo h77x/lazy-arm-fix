@@ -214,10 +214,17 @@ public final class LazyArmFixClient implements ClientModInitializer {
 
         static Object createCategory() {
             try {
-                Class<?> categoryClass = MinecraftNames.loadClass(
-                        "net.minecraft.client.KeyMapping$Category",
-                        "net.minecraft.class_304$class_11900"
-                );
+                Class<?> categoryClass;
+                try {
+                    categoryClass = MinecraftNames.loadClass(
+                            "net.minecraft.client.KeyMapping$Category",
+                            "net.minecraft.class_304$class_11900"
+                    );
+                } catch (ClassNotFoundException legacyKeyBindingApi) {
+                    // Before 1.21.9, key categories are translation-key strings.
+                    return "key.category.lazy_arm_fix.main";
+                }
+
                 Class<?> identifierClass = MinecraftNames.loadClass(
                         "net.minecraft.resources.Identifier",
                         "net.minecraft.class_2960"
@@ -267,10 +274,6 @@ public final class LazyArmFixClient implements ClientModInitializer {
                         "net.minecraft.client.KeyMapping",
                         "net.minecraft.class_304"
                 );
-                Class<?> categoryClass = MinecraftNames.loadClass(
-                        "net.minecraft.client.KeyMapping$Category",
-                        "net.minecraft.class_304$class_11900"
-                );
                 Class<?> inputClass = MinecraftNames.loadClass(
                         "com.mojang.blaze3d.platform.InputConstants",
                         "net.minecraft.class_3675"
@@ -278,10 +281,7 @@ public final class LazyArmFixClient implements ClientModInitializer {
 
                 String keyField = MinecraftNames.fieldName(mojangKeyField, intermediaryKeyField);
                 int keyCode = inputClass.getField(keyField).getInt(null);
-
-                Object mapping = mappingClass
-                        .getConstructor(String.class, int.class, categoryClass)
-                        .newInstance(translationKey, keyCode, category);
+                Object mapping = createNativeKeyMapping(mappingClass, inputClass, keyCode, category, translationKey);
 
                 registerWithFabric(mappingClass, mapping);
                 String consumeName = MinecraftNames.methodName("consumeClick", "method_1436");
@@ -292,6 +292,49 @@ public final class LazyArmFixClient implements ClientModInitializer {
             } catch (ReflectiveOperationException | RuntimeException exception) {
                 LazyArmFix.LOGGER.warn("Could not register key binding '{}'.", translationKey, exception);
                 return new KeyBindingCompat(null, null, null);
+            }
+        }
+
+        private static Object createNativeKeyMapping(
+                Class<?> mappingClass,
+                Class<?> inputClass,
+                int keyCode,
+                Object category,
+                String translationKey
+        ) throws ReflectiveOperationException {
+            Class<?> categoryClass = category.getClass();
+
+            // 1.21.9+ and Minecraft 26.x: the category is a registered Category object.
+            // 1.21.8 and older: the category is its translation-key String.
+            try {
+                return mappingClass.getConstructor(String.class, int.class, categoryClass)
+                        .newInstance(translationKey, keyCode, category);
+            } catch (NoSuchMethodException missingShortConstructor) {
+                // Keep support for releases exposing only the InputUtil.Type overload.
+                Class<?> inputTypeClass = MinecraftNames.loadClass(
+                        "net.minecraft.client.util.InputUtil$Type",
+                        "net.minecraft.class_3675$class_307"
+                );
+                Object keySym = null;
+                Object[] constants = inputTypeClass.getEnumConstants();
+                if (constants != null) {
+                    for (Object constant : constants) {
+                        if (constant instanceof Enum<?> enumConstant && "KEYSYM".equals(enumConstant.name())) {
+                            keySym = constant;
+                            break;
+                        }
+                    }
+                }
+                if (keySym == null) {
+                    throw new NoSuchFieldException(inputTypeClass.getName() + ".KEYSYM");
+                }
+
+                return mappingClass.getConstructor(
+                        String.class,
+                        inputTypeClass,
+                        int.class,
+                        categoryClass
+                ).newInstance(translationKey, keySym, keyCode, category);
             }
         }
 
