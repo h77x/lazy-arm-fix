@@ -30,9 +30,6 @@ loom {
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    // Remap the optional Mod Menu API into the active Minecraft mappings.
-    // It is a dev/compile dependency only and is not bundled in the output JAR.
-    modImplementation "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 
 processResources {
@@ -54,10 +51,20 @@ java {
     targetCompatibility = JavaVersion.toVersion(project.java_version)
 }
 
+// The Mod Menu API source stubs are only for compile-time type checking.
+// They must never be shipped: Mod Menu provides the real interfaces at runtime.
+tasks.named('jar') {
+    exclude 'com/terraformersmc/modmenu/api/**'
+}
+
+tasks.named('sourcesJar') {
+    exclude 'com/terraformersmc/modmenu/api/**'
+}
+
 tasks.register('printBuildInfo') {
     doLast {
         println "Lazy Arm Fix ${project.version} for Minecraft ${project.minecraft_version}"
-        println "Fabric Loader ${project.loader_version} / Loom ${project.loom_version} / Mod Menu API ${project.modmenu_version}"
+        println "Fabric Loader ${project.loader_version} / Loom ${project.loom_version}"
         println "Java bytecode target ${project.java_version}"
     }
 }
