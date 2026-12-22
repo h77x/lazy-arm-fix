@@ -30,7 +30,7 @@ public final class LazyArmFixClient implements ClientModInitializer {
                 false
         );
         toggleCooldownIndicatorKey = KeyBindingCompat.create(
-                "key.lazy_arm_fix.toggle_cooldown_indicator",
+                "key.lazy_arm_fix.toggle_cooldown_indicator_unbound",
                 "KEY_C",
                 "field_32017",
                 category,
