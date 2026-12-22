@@ -18,11 +18,23 @@ public final class LazyArmFixClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         LazyArmFixConfig.load();
-        toggleKey = KeyBindingCompat.create("key.lazy_arm_fix.toggle", true);
+
+        // Fabric categories are singletons: register this identifier once,
+        // then reuse the same Category instance for both key mappings.
+        Object category = KeyBindingCompat.createCategory();
+        toggleKey = KeyBindingCompat.create(
+                "key.lazy_arm_fix.toggle",
+                "KEY_SEMICOLON",
+                "field_31945",
+                category
+        );
         toggleCooldownIndicatorKey = KeyBindingCompat.create(
                 "key.lazy_arm_fix.toggle_cooldown_indicator",
-                false
+                "KEY_C",
+                "field_32017",
+                category
         );
+
         registerEndClientTick();
     }
 
@@ -33,7 +45,7 @@ public final class LazyArmFixClient implements ClientModInitializer {
 
     /** Returns the current display label for the cooldown toggle key, if available. */
     public static Object getCooldownIndicatorKeyMessage() {
-        return toggleCooldownIndicatorKey == null ? "Unbound" : toggleCooldownIndicatorKey.getTranslatedKeyMessage();
+        return toggleCooldownIndicatorKey == null ? "C" : toggleCooldownIndicatorKey.getTranslatedKeyMessage();
     }
 
     private static void registerEndClientTick() {
@@ -200,6 +212,34 @@ public final class LazyArmFixClient implements ClientModInitializer {
             this.getTranslatedKeyMessage = getTranslatedKeyMessage;
         }
 
+        static Object createCategory() {
+            try {
+                Class<?> categoryClass = MinecraftNames.loadClass(
+                        "net.minecraft.client.KeyMapping$Category",
+                        "net.minecraft.class_304$class_11900"
+                );
+                Class<?> identifierClass = MinecraftNames.loadClass(
+                        "net.minecraft.resources.Identifier",
+                        "net.minecraft.class_2960"
+                );
+
+                String identifierFactoryName = MinecraftNames.methodName(
+                        "fromNamespaceAndPath",
+                        "method_60655"
+                );
+                Object identifier = identifierClass
+                        .getMethod(identifierFactoryName, String.class, String.class)
+                        .invoke(null, "lazy_arm_fix", "main");
+
+                String categoryFactoryName = MinecraftNames.methodName("register", "method_74698");
+                return categoryClass.getMethod(categoryFactoryName, identifierClass)
+                        .invoke(null, identifier);
+            } catch (ReflectiveOperationException | RuntimeException exception) {
+                LazyArmFix.LOGGER.error("Could not register the Lazy Arm Fix key category.", exception);
+                return null;
+            }
+        }
+
         Object getTranslatedKeyMessage() {
             if (mapping == null || getTranslatedKeyMessage == null) {
                 return "Unbound";
@@ -212,7 +252,16 @@ public final class LazyArmFixClient implements ClientModInitializer {
             }
         }
 
-        static KeyBindingCompat create(String translationKey, boolean useSemicolon) {
+        static KeyBindingCompat create(
+                String translationKey,
+                String mojangKeyField,
+                String intermediaryKeyField,
+                Object category
+        ) {
+            if (category == null) {
+                return new KeyBindingCompat(null, null, null);
+            }
+
             try {
                 Class<?> mappingClass = MinecraftNames.loadClass(
                         "net.minecraft.client.KeyMapping",
@@ -222,36 +271,13 @@ public final class LazyArmFixClient implements ClientModInitializer {
                         "net.minecraft.client.KeyMapping$Category",
                         "net.minecraft.class_304$class_11900"
                 );
-                Class<?> identifierClass = MinecraftNames.loadClass(
-                        "net.minecraft.resources.Identifier",
-                        "net.minecraft.class_2960"
-                );
                 Class<?> inputClass = MinecraftNames.loadClass(
                         "com.mojang.blaze3d.platform.InputConstants",
-                        "com.mojang.blaze3d.platform.InputConstants"
+                        "net.minecraft.class_3675"
                 );
 
-                String identifierFactoryName = MinecraftNames.methodName(
-                        "fromNamespaceAndPath",
-                        "method_60655"
-                );
-                Object identifier = identifierClass
-                        .getMethod(identifierFactoryName, String.class, String.class)
-                        .invoke(null, "lazy_arm_fix", "main");
-
-                String categoryFactoryName = MinecraftNames.methodName("register", "method_74698");
-                Object category = categoryClass.getMethod(categoryFactoryName, identifierClass)
-                        .invoke(null, identifier);
-
-                int keyCode;
-                if (useSemicolon) {
-                    // Same constant name in 1.21.11 (GLFW) and 26.x (SDL).
-                    keyCode = inputClass.getField("KEY_SEMICOLON").getInt(null);
-                } else {
-                    // InputConstants.UNKNOWN is represented by key code -1
-                    // in both the legacy and modern key-mapping APIs.
-                    keyCode = -1;
-                }
+                String keyField = MinecraftNames.fieldName(mojangKeyField, intermediaryKeyField);
+                int keyCode = inputClass.getField(keyField).getInt(null);
 
                 Object mapping = mappingClass
                         .getConstructor(String.class, int.class, categoryClass)
