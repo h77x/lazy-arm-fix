@@ -2,12 +2,16 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.lazyarmfix.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_17",
   "client": [
-    "ItemInHandRendererMixin",
-    "GuiMixin"
+    "PlayerLegacyMixin",
+    "PlayerModernMixin",
+    "GuiLegacyMixin",
+    "HudModernMixin",
+    "HeldItemLegacyMixin",
+    "GuiModern261Mixin"
   ],
   "injectors": {
-    "defaultRequire": 1
+    "defaultRequire": 0
   }
 }
