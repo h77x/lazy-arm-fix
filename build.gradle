@@ -32,11 +32,6 @@ loom {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    // Minecraft 1.21.11 still needs official Mojang mappings for named GUI APIs.
-    // Minecraft 26.x is already unobfuscated and rejects an extra mapping layer.
-    if (project.minecraft_version.startsWith("1.")) {
-        mappings loom.officialMojangMappings()
-    }
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 }
 
