@@ -22,8 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - minecraft: '1.21.10'
+            loader: '0.18.1'
+            loom: '1.20-SNAPSHOT'
+            yarn: '1.21.10+build.2'
           - minecraft: '1.21.11'
             loader: '0.18.1'
+            loom: '1.20-SNAPSHOT'
+            yarn: '1.21.11+build.6'
+          - minecraft: '26.1'
+            loader: '0.18.6'
+            loom: '1.20-SNAPSHOT'
+          - minecraft: '26.1.1'
+            loader: '0.18.6'
+            loom: '1.20-SNAPSHOT'
+          - minecraft: '26.1.2'
+            loader: '0.18.6'
             loom: '1.20-SNAPSHOT'
           - minecraft: '26.2'
             loader: '0.19.3'
@@ -57,6 +71,7 @@ jobs:
           -Pminecraft_version="${{ matrix.minecraft }}"
           -Ploader_version="${{ matrix.loader }}"
           -Ploom_version="${{ matrix.loom }}"
+          -Pyarn_version="${{ matrix.yarn }}"
           clean build --no-daemon --stacktrace
 
       - name: Upload compile-check JAR
@@ -68,7 +83,7 @@ jobs:
           retention-days: 14
 
   universal:
-    name: Assemble one JAR with both GUI namespaces
+    name: Assemble one JAR with both game namespaces
     runs-on: ubuntu-latest
     needs: build
     steps:
@@ -105,13 +120,15 @@ jobs:
           unzip -p "$LEGACY_JAR" com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class > build/legacy-classes/com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class
           test -s build/legacy-classes/com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class
 
-          cp "$MODERN_JAR" dist/lazy-arm-fix-1.2.0.jar
-          jar uf dist/lazy-arm-fix-1.2.0.jar -C build/legacy-classes com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class
+          cp "$MODERN_JAR" dist/lazy-arm-fix-1.2.1.jar
+          jar uf dist/lazy-arm-fix-1.2.1.jar -C build/legacy-classes com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class
 
-          unzip -l dist/lazy-arm-fix-1.2.0.jar | grep -F 'com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class'
-          unzip -l dist/lazy-arm-fix-1.2.0.jar | grep -F 'com/lazyarmfix/modern/LazyArmFixConfigScreenModern.class'
+          unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -F 'com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class'
+          unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -F 'com/lazyarmfix/modern/LazyArmFixConfigScreenModern.class'
+          unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -F 'com/lazyarmfix/mixin/HeldItemLegacyMixin.class'
+          unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -F 'com/lazyarmfix/mixin/GuiModern261Mixin.class'
 
-          if unzip -l dist/lazy-arm-fix-1.2.0.jar | grep -q 'com/terraformersmc/modmenu/api/'; then
+          if unzip -l dist/lazy-arm-fix-1.2.1.jar | grep -q 'com/terraformersmc/modmenu/api/'; then
             echo "Compile-only Mod Menu stubs leaked into the distributable."
             exit 1
           fi
@@ -119,7 +136,7 @@ jobs:
       - name: Upload the single universal JAR
         uses: actions/upload-artifact@v4
         with:
-          name: lazy-arm-fix-universal-1.21.11-to-26.4.1
-          path: dist/lazy-arm-fix-1.2.0.jar
+          name: lazy-arm-fix-universal-1.21.10-to-26.4.1
+          path: dist/lazy-arm-fix-1.2.1.jar
           if-no-files-found: error
           retention-days: 30
