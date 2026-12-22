@@ -9,6 +9,13 @@ base {
     archivesName = project.archives_base_name
 }
 
+repositories {
+    maven {
+        name = "TerraformersMC"
+        url = "https://maven.terraformersmc.com/"
+    }
+}
+
 loom {
     splitEnvironmentSourceSets()
 
@@ -23,6 +30,8 @@ loom {
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    // Mod Menu is optional at runtime. This is compile-time API only.
+    modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
     // Fabric API is a required runtime dependency in fabric.mod.json, but no
     // Fabric API classes are statically linked by the universal source code.
 }
@@ -49,7 +58,7 @@ java {
 tasks.register('printBuildInfo') {
     doLast {
         println "Lazy Arm Fix ${project.version} for Minecraft ${project.minecraft_version}"
-        println "Fabric Loader ${project.loader_version} / Loom ${project.loom_version}"
+        println "Fabric Loader ${project.loader_version} / Loom ${project.loom_version} / Mod Menu API ${project.modmenu_version}"
         println "Java bytecode target ${project.java_version}"
     }
 }
