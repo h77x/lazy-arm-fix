@@ -33,6 +33,7 @@ jobs:
             loom: '1.20-SNAPSHOT'
           - minecraft: '26.4.1'
             loader: '0.20.1'
+            loom: '1.20-SNAPSHOT'
 
     steps:
       - name: Check out repository
@@ -101,11 +102,11 @@ jobs:
           test -n "$LEGACY_JAR"
 
           mkdir -p build/legacy-classes/com/lazyarmfix/legacy dist
-          unzip -p "$LEGACY_JAR"             com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class             > build/legacy-classes/com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class
+          unzip -p "$LEGACY_JAR" com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class > build/legacy-classes/com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class
           test -s build/legacy-classes/com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class
 
           cp "$MODERN_JAR" dist/lazy-arm-fix-1.2.0.jar
-          jar uf dist/lazy-arm-fix-1.2.0.jar             -C build/legacy-classes com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class
+          jar uf dist/lazy-arm-fix-1.2.0.jar -C build/legacy-classes com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class
 
           unzip -l dist/lazy-arm-fix-1.2.0.jar | grep -F 'com/lazyarmfix/legacy/LazyArmFixConfigScreenLegacy.class'
           unzip -l dist/lazy-arm-fix-1.2.0.jar | grep -F 'com/lazyarmfix/modern/LazyArmFixConfigScreenModern.class'
