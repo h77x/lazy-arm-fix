@@ -3,7 +3,7 @@ plugins {
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 }
 
-if (project.minecraft_version == "1.21.11") {
+if (project.minecraft_version.startsWith("1.")) {
     apply plugin: 'net.fabricmc.fabric-loom-remap'
 } else {
     apply plugin: 'net.fabricmc.fabric-loom'
@@ -42,7 +42,7 @@ loom {
     }
 }
 
-if (project.minecraft_version == "1.21.11") {
+if (project.minecraft_version.startsWith("1.")) {
     sourceSets.client.java.exclude "com/lazyarmfix/modern/**"
 } else {
     sourceSets.client.java.exclude "com/lazyarmfix/legacy/**"
