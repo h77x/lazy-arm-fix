@@ -26,13 +26,15 @@ public final class LazyArmFixClient implements ClientModInitializer {
                 "key.lazy_arm_fix.toggle",
                 "KEY_SEMICOLON",
                 "field_31945",
-                category
+                category,
+                false
         );
         toggleCooldownIndicatorKey = KeyBindingCompat.create(
                 "key.lazy_arm_fix.toggle_cooldown_indicator",
                 "KEY_C",
                 "field_32017",
-                category
+                category,
+                true
         );
 
         registerEndClientTick();
@@ -45,7 +47,7 @@ public final class LazyArmFixClient implements ClientModInitializer {
 
     /** Returns the current display label for the cooldown toggle key, if available. */
     public static Object getCooldownIndicatorKeyMessage() {
-        return toggleCooldownIndicatorKey == null ? "C" : toggleCooldownIndicatorKey.getTranslatedKeyMessage();
+        return toggleCooldownIndicatorKey == null ? "Unbound" : toggleCooldownIndicatorKey.getTranslatedKeyMessage();
     }
 
     private static void registerEndClientTick() {
@@ -263,7 +265,8 @@ public final class LazyArmFixClient implements ClientModInitializer {
                 String translationKey,
                 String mojangKeyField,
                 String intermediaryKeyField,
-                Object category
+                Object category,
+                boolean unboundByDefault
         ) {
             if (category == null) {
                 return new KeyBindingCompat(null, null, null);
@@ -279,8 +282,15 @@ public final class LazyArmFixClient implements ClientModInitializer {
                         "net.minecraft.class_3675"
                 );
 
-                String keyField = MinecraftNames.fieldName(mojangKeyField, intermediaryKeyField);
-                int keyCode = inputClass.getField(keyField).getInt(null);
+                int keyCode;
+                if (unboundByDefault) {
+                    // -1 is the native UNKNOWN key code on both legacy and modern clients.
+                    // Register the mapping anyway so it appears in Controls and users can bind it.
+                    keyCode = -1;
+                } else {
+                    String keyField = MinecraftNames.fieldName(mojangKeyField, intermediaryKeyField);
+                    keyCode = inputClass.getField(keyField).getInt(null);
+                }
                 Object mapping = createNativeKeyMapping(mappingClass, inputClass, keyCode, category, translationKey);
 
                 registerWithFabric(mappingClass, mapping);
