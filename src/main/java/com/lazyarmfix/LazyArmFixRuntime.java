@@ -3,18 +3,17 @@ package com.lazyarmfix;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
-/** Reflection-only calls used by HUD hooks across both Minecraft naming eras. */
+/** Reflection-only call to the vanilla attack cooldown scale across both naming eras. */
 public final class LazyArmFixRuntime {
     private LazyArmFixRuntime() {
     }
 
     public static float getAttackStrengthScale(Object player, float partialTick) {
+        String methodName = MinecraftNames.methodName(
+                "getAttackStrengthScale",
+                "method_7261"
+        );
         try {
-            String methodName = MinecraftNames.mapMethodName(
-                    "net.minecraft.world.entity.player.Player",
-                    "getAttackStrengthScale",
-                    "(F)F"
-            );
             Method method = player.getClass().getMethod(methodName, float.class);
             Object value = method.invoke(player, partialTick);
             return ((Number) value).floatValue();
