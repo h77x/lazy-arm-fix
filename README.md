@@ -6,7 +6,7 @@ A small client-side Fabric mod restoring Animatium's removed **Force High Attack
 
 ## One JAR for old and modern Minecraft
 
-The universal artifact is built as Java 21 bytecode and supports:
+The universal artifact is built as Java 17 bytecode and supports:
 
 - Minecraft **1.20.2, 1.20.4, 1.21.1, 1.21.4, 1.21.8, 1.21.9, 1.21.10, 1.21.11 and 26.1 through 26.4.1**
 - Fabric Loader **0.17.2+**
