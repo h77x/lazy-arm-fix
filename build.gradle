@@ -20,12 +20,9 @@ repositories {
 }
 
 loom {
-    splitEnvironmentSourceSets()
-
     mods {
         "lazy_arm_fix" {
             sourceSet sourceSets.main
-            sourceSet sourceSets.client
         }
     }
 }
