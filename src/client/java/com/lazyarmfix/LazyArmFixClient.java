@@ -26,6 +26,16 @@ public final class LazyArmFixClient implements ClientModInitializer {
         registerEndClientTick();
     }
 
+    /** Returns the current display label for the main toggle key, if available. */
+    public static Object getToggleKeyMessage() {
+        return toggleKey == null ? " ; " : toggleKey.getTranslatedKeyMessage();
+    }
+
+    /** Returns the current display label for the cooldown toggle key, if available. */
+    public static Object getCooldownIndicatorKeyMessage() {
+        return toggleCooldownIndicatorKey == null ? "Unbound" : toggleCooldownIndicatorKey.getTranslatedKeyMessage();
+    }
+
     private static void registerEndClientTick() {
         try {
             ClassLoader loader = LazyArmFixClient.class.getClassLoader();
@@ -182,10 +192,24 @@ public final class LazyArmFixClient implements ClientModInitializer {
     private static final class KeyBindingCompat {
         private final Object mapping;
         private final Method consumeClick;
+        private final Method getTranslatedKeyMessage;
 
-        private KeyBindingCompat(Object mapping, Method consumeClick) {
+        private KeyBindingCompat(Object mapping, Method consumeClick, Method getTranslatedKeyMessage) {
             this.mapping = mapping;
             this.consumeClick = consumeClick;
+            this.getTranslatedKeyMessage = getTranslatedKeyMessage;
+        }
+
+        Object getTranslatedKeyMessage() {
+            if (mapping == null || getTranslatedKeyMessage == null) {
+                return "Unbound";
+            }
+            try {
+                return getTranslatedKeyMessage.invoke(mapping);
+            } catch (ReflectiveOperationException exception) {
+                LazyArmFix.LOGGER.debug("Could not read Lazy Arm Fix key label.", exception);
+                return "Unbound";
+            }
         }
 
         static KeyBindingCompat create(String translationKey, boolean useSemicolon) {
@@ -236,10 +260,12 @@ public final class LazyArmFixClient implements ClientModInitializer {
                 registerWithFabric(mappingClass, mapping);
                 String consumeName = MinecraftNames.methodName("consumeClick", "method_1436");
                 Method consume = mappingClass.getMethod(consumeName);
-                return new KeyBindingCompat(mapping, consume);
+                String labelName = MinecraftNames.methodName("getTranslatedKeyMessage", "method_16007");
+                Method label = mappingClass.getMethod(labelName);
+                return new KeyBindingCompat(mapping, consume, label);
             } catch (ReflectiveOperationException | RuntimeException exception) {
                 LazyArmFix.LOGGER.warn("Could not register key binding '{}'.", translationKey, exception);
-                return new KeyBindingCompat(null, null);
+                return new KeyBindingCompat(null, null, null);
             }
         }
 
