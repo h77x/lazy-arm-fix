@@ -31,7 +31,7 @@ The visual fix is enabled by default. It holds the first-person hand up after at
 
 ## Configuration
 
-The Mod Menu screen is not included in the universal JAR because the Screen/GUI classes are part of the different Minecraft mapping namespaces. The existing settings are still persisted in:
+The Mod Menu configuration screen is included again. Install a Mod Menu build matching your Minecraft version to open it from Lazy Arm Fix's Config button. Mod Menu is an optional runtime dependency; the mod still loads without it. The screen exposes all five settings and displays the current hotkey labels. Settings are still persisted in:
 
 `config/lazy_arm_fix.properties`
 
