@@ -221,10 +221,12 @@ public final class LazyArmFixClient implements ClientModInitializer {
 
                 int keyCode;
                 if (useSemicolon) {
+                    // Same constant name in 1.21.11 (GLFW) and 26.x (SDL).
                     keyCode = inputClass.getField("KEY_SEMICOLON").getInt(null);
                 } else {
-                    Object unknown = inputClass.getField("UNKNOWN").get(null);
-                    keyCode = ((Number) unknown.getClass().getMethod("getValue").invoke(unknown)).intValue();
+                    // InputConstants.UNKNOWN is represented by key code -1
+                    // in both the legacy and modern key-mapping APIs.
+                    keyCode = -1;
                 }
 
                 Object mapping = mappingClass
