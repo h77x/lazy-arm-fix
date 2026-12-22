@@ -1,10 +1,8 @@
 package com.terraformersmc.modmenu.api;
 
 /**
- * Compile-time API contract only.
- *
- * This stub is excluded from the distributed JAR; at runtime Fabric resolves
- * the real Mod Menu interface from the user's game-matched Mod Menu install.
+ * Compile-time contract for Mod Menu. The real API is supplied at runtime.
+ * This stub is excluded from the distributable JAR.
  */
 public interface ModMenuApi {
     default ConfigScreenFactory<?> getModConfigScreenFactory() {
