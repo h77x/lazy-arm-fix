@@ -7,7 +7,9 @@
     "PlayerLegacyMixin",
     "PlayerModernMixin",
     "GuiLegacyMixin",
-    "HudModernMixin"
+    "HudModernMixin",
+    "HeldItemLegacyMixin",
+    "GuiModern261Mixin"
   ],
   "injectors": {
     "defaultRequire": 0
