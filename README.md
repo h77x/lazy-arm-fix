@@ -36,7 +36,7 @@ The hand animation fix is client side only and doesnt change attack timing, dama
 
 ## Build and verification
 
-CI compiles the source against fourteen representative targets spanning both keybinding APIs and the 26.x HUD generations: 1.20.2, 1.20.4, 1.21.1, 1.21.4, 1.21.8, 1.21.9, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4.1. The release workflow assembles one JAR from the modern build plus the legacy Mod Menu screen implementation. It verifies that both screen variants and both compatibility HUD/renderer mixins are present and that compile-only Mod Menu API stubs are excluded.
+CI compiles the source against fifteen representative targets spanning both keybinding APIs and the 26.x HUD generations: 1.20.2, 1.20.4, 1.21.1, 1.21.4, 1.21.6, 1.21.8, 1.21.9, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4.1. The release workflow assembles one JAR from the modern build plus the legacy Mod Menu screen implementation. It verifies that both screen variants and both compatibility HUD/renderer mixins are present and that compile-only Mod Menu API stubs are excluded.
 
 The JAR uses Java 17 bytecode, allowing it to run on the Java 17 runtime used by older Minecraft versions as well as Java 25.
 
