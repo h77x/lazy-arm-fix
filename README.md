@@ -6,7 +6,7 @@ A small client-side Fabric mod restoring Animatium's removed **Force High Attack
 
 ## One JAR for old and modern Minecraft
 
-The universal artifact is built as Java 17 bytecode and supports:
+The universal artifact is built as Java 17 and supports:
 - Minecraft **1.20.2 through 26.4.1+** 
 - Fabric Loader **tested on fabric loader 0.20.1** 
 - Fabric API installed for the running Minecraft version
@@ -15,12 +15,8 @@ The universal artifact is built as Java 17 bytecode and supports:
 The same JAR has compile checks for 1.20.2 - 26.4.1. 
 Metadata accepts Minecraft `>=1.20.2`; so it supports future versions too, tho newer game versions can still need a hook update if Mojang changes internal methods or HUD call sites.
 
-### Why this can be one JAR
-
-The hand animation fix is client side only and doesnt change attack timing, damage or server-side combat. The JAR contains optional mixins for the intermediary-mapped 1.21.x renderer and the unobfuscated 26.x renderer. It also contains the old `Gui` HUD adapter used by 26.1.x and the newer `Hud` adapter used by 26.2+. The Mod Menu screen has separate legacy and modern implementations selected at runtime.
-
 ## Behaviour and controls
-The visual fix is enabled by default. It holds the first-person hand up after attacks without changing combat timing.
+The Lazy Arm Fix is enabled by default. It holds the first-person hand up after attacks without changing combat timing.
 
 - **Toggle Lazy Arm Fix:** `;` (semicolon), enabled by default.
 - **Toggle Cooldown Indicator:** unbound by default; assign a key under Options → Controls → Key Binds.
@@ -33,6 +29,10 @@ The Mod Menu configuration screen exposes all five settings: the main feature, s
 Settings are persisted in:
 
 `config/lazy_arm_fix.properties`
+
+## Why this can be one JAR
+
+The hand animation fix is client side only and doesnt change attack timing, damage or server-side combat. The JAR contains optional mixins for the intermediary-mapped 1.21.x renderer and the unobfuscated 26.x renderer. It also contains the old `Gui` HUD adapter used by 26.1.x and the newer `Hud` adapter used by 26.2+. The Mod Menu screen has separate legacy and modern implementations selected at runtime.
 
 ## Build and verification
 
