@@ -3,7 +3,7 @@
   "id": "lazy_arm_fix",
   "version": "${version}",
   "name": "Lazy Arm Fix",
-  "description": "Fixes your lazy arm coolingdown and dipping without changing any serverside combat timing.",
+  "description": "Fixes your lazy arm cooling down and dipping without changing any serverside combat timing.",
   "authors": ["h77x", "Legacy-Visuals-Project / Animatium source lineage"],
   "contact": {
     "sources": "https://github.com/h77x/lazy-arm-fix"
