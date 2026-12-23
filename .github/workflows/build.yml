@@ -20,7 +20,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -28,11 +27,45 @@ jobs:
           gradle-version: '9.9.4'
           cache-provider: basic
 
-      - name: Build
-        run: gradle build --no-daemon
+      - name: Build (retry transient repository failures)
+        shell: bash
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            echo "Gradle build attempt $attempt/3"
+            set +e
+            gradle --max-workers=2 build --no-daemon --stacktrace 2>&1 | tee gradle-build.log
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" -eq 0 ]; then
+              exit 0
+            fi
+            if grep -Eqi '429|Too Many Requests|HTTP response code: 5[0-9][0-9]|status code 5[0-9][0-9]|Connection timed out|Read timed out|Connection reset|Temporary failure in name resolution|UnknownHostException' gradle-build.log; then
+              if [ "$attempt" -lt 3 ]; then
+                delay=$((attempt * 20))
+                echo "Transient dependency/repository failure. Retrying in $delay seconds..."
+                sleep "$delay"
+              else
+                echo "Gradle still cannot reach a dependency repository after three attempts."
+                exit "$status"
+              fi
+            else
+              echo "Build failed for a non-transient reason; not retrying."
+              exit "$status"
+            fi
+          done
 
       - name: Print build information
         run: gradle printBuildInfo --no-daemon
+
+      - name: Upload Gradle log if the build fails
+        if: failure() && hashFiles('gradle-build.log') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: manual-gradle-build-log
+          path: gradle-build.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Explain where to download the final JAR
         run: |
