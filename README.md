@@ -7,28 +7,25 @@ A small client-side Fabric mod restoring Animatium's removed **Force High Attack
 ## One JAR for old and modern Minecraft
 
 The universal artifact is built as Java 17 bytecode and supports:
-
-- Minecraft **1.20.2, 1.20.4, 1.21.1, 1.21.4, 1.21.8, 1.21.9, 1.21.10, 1.21.11 and 26.1 through 26.4.1**
-- Fabric Loader **0.17.2+**
+- Minecraft **1.20.2 through 26.4.1+** 
+- Fabric Loader **0.17.2+ tho only tested on fabric loader 0.20.1** 
 - Fabric API installed for the running Minecraft version
-- Java **17+** (Minecraft 26.x itself supplies/runs on Java 25)
+- Optionally requires Modmenu mod for ingame config editing using a gui
+- Java **17+** 
 
-The same JAR has compile checks for 1.20.2, 1.20.4, 1.21.1, 1.21.4, 1.21.8, 1.21.9, 1.21.10, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3 and 26.4.1. Metadata accepts Minecraft `>=1.20.2`; newer game versions can still need a hook update if Mojang changes internal methods or HUD call sites.
+The same JAR has compile checks for 1.20.2 - 26.4.1. 
+Metadata accepts Minecraft `>=1.20.2`; so it supports future versions too, tho newer game versions can still need a hook update if Mojang changes internal methods or HUD call sites.
 
 ### Why this can be one JAR
 
-The core hand animation fix is local-player-only and does not change attack timing, damage or server-side combat. The JAR contains optional mixins for the intermediary-mapped 1.21.x renderer and the unobfuscated 26.x renderer. It also contains the old `Gui` HUD adapter used by 26.1.x and the newer `Hud` adapter used by 26.2+. The Mod Menu screen has separate legacy and modern implementations selected at runtime.
-
-The client bootstrap bridges Fabric's legacy `KeyBindingHelper` and modern `KeyMappingHelper` names through reflection. The cooldown-indicator mapping reads the running version's actual `InputConstants.UNKNOWN` key instead of hardcoding a platform-specific value; this keeps older GLFW-era versions working while using the correct unbound key on SDL-era Minecraft 26.3+. On startup, a stale `key.keyboard.-1` setting for this mapping is migrated to the unbound value in `options.txt`. The Mod Menu link metadata restores the project's Modrinth page and enables Mod Menu's update checker. On 1.21.9 and newer, both key mappings share one registered `KeyBinding.Category`; on 1.21.8 and older, the adapter uses the legacy string category and constructor. The legacy path resolves semicolon and C through intermediary `InputUtil` fields; the modern path uses `InputConstants`.
+The hand animation fix is client side only and doesnt change attack timing, damage or server-side combat. The JAR contains optional mixins for the intermediary-mapped 1.21.x renderer and the unobfuscated 26.x renderer. It also contains the old `Gui` HUD adapter used by 26.1.x and the newer `Hud` adapter used by 26.2+. The Mod Menu screen has separate legacy and modern implementations selected at runtime.
 
 ## Behaviour and controls
-
 The visual fix is enabled by default. It holds the first-person hand up after attacks without changing combat timing.
 
 - **Toggle Lazy Arm Fix:** `;` (semicolon), enabled by default.
 - **Toggle Cooldown Indicator:** unbound by default; assign a key under Options → Controls → Key Binds.
 
-The Lazy Arm Fix toggle can be rebound under Options → Controls → Key Binds; the cooldown-indicator toggle is registered there but starts unbound and is available for the user to assign. The cooldown indicator can also be hidden using the Mod Menu setting or its hotkey.
 
 ## Configuration
 
