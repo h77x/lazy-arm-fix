@@ -8,10 +8,9 @@ A small client-side Fabric mod restoring Animatium's removed **Force High Attack
 
 The universal artifact is built as Java 17 bytecode and supports:
 - Minecraft **1.20.2 through 26.4.1+** 
-- Fabric Loader **0.17.2+ tho only tested on fabric loader 0.20.1** 
+- Fabric Loader **tested on fabric loader 0.20.1** 
 - Fabric API installed for the running Minecraft version
 - Optionally requires Modmenu mod for ingame config editing using a gui
-- Java **17+** 
 
 The same JAR has compile checks for 1.20.2 - 26.4.1. 
 Metadata accepts Minecraft `>=1.20.2`; so it supports future versions too, tho newer game versions can still need a hook update if Mojang changes internal methods or HUD call sites.
