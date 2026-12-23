@@ -1,4 +1,4 @@
-name: Build
+name: Compile check (not the release JAR)
 
 on:
   push:
@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   build:
+    name: Compile the default Minecraft target
     runs-on: ubuntu-latest
 
     steps:
@@ -33,3 +34,12 @@ jobs:
 
       - name: Print build information
         run: gradle printBuildInfo --no-daemon
+
+      - name: Explain where to download the final JAR
+        run: |
+          {
+            echo "## This is a compile-only check"
+            echo
+            echo "The distributable universal JAR is uploaded by the **Build universal release JAR** workflow."
+            echo "Open the Actions tab, select that workflow, open a successful run, and download the `Lazy-Arm-Fix-vX.Y.Z-Universal` artifact."
+          } >> "$GITHUB_STEP_SUMMARY"
