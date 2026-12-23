@@ -87,7 +87,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: gradle
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -130,6 +129,15 @@ jobs:
               exit "$status"
             fi
           done
+
+      - name: Upload Gradle log if this version fails
+        if: failure() && hashFiles('gradle-build.log') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: gradle-log-${{ matrix.minecraft }}
+          path: gradle-build.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload compile-check JAR
         uses: actions/upload-artifact@v7
